@@ -239,6 +239,7 @@
   <button class="menubtn" id="menuShareLink">🔗 שתף את הקישור לרשימה</button>
   <button class="menubtn" id="menuNewFamily">👨‍👩‍👧 צור רשימה למשפחה אחרת</button>
   <button class="menubtn" id="menuJoin">🔑 הצטרף לרשימה קיימת</button>
+  <button class="menubtn" id="menuUsers">👥 משתמשים</button>
   <button class="menubtn" id="menuNotify">🔔 הפעל התראות</button>
   <button class="menubtn" id="menuClose">✕ סגירה</button>
 </div></div>
@@ -391,12 +392,15 @@ function catVariants(s){
 function detectCategory(name, memory){
   const forms = catVariants(name);
   if(!forms.length) return null;
-  // family's own learned choices first (exact or partial, longest wins)
+  // family's own learned choices first (exact or partial, longest wins),
+  // but junk/OCR-garbage memory and "אחר" entries never override the dictionary
+  const isJunkName = t => t.length>28 || /[a-z]/.test(t) || /\d/.test(t);
   let bestMem = null;
   for(const m of Object.values(memory||{})){
-    if(!m?.name || !m?.category) continue;
-    const mn = normCatText(m.name); if(mn.length<2) continue;
-    const hit = forms.some(f=>f.includes(" "+mn)) || (" "+mn+" ").includes(" "+normCatText(name));
+    if(!m?.name || !m?.category || m.category==="אחר") continue;
+    const mn = normCatText(m.name); if(mn.length<2 || isJunkName(mn)) continue;
+    const nn = normCatText(name);
+    const hit = forms.some(f=>f.includes(" "+mn)) || (nn.length>=3 && (" "+mn+" ").includes(" "+nn+" "));
     if(hit && (!bestMem || mn.length>bestMem.len)) bestMem = {cat:m.category, len:mn.length};
   }
   if(bestMem) return bestMem.cat;
@@ -953,6 +957,9 @@ function start() {
 
   function rememberCategory(name, category) {
     if (!name || !category) return;
+    const nn = normCatText(name);
+    if (!nn || nn.length > 28 || /[a-z]/.test(nn) || /\d/.test(nn)) return; // OCR junk
+    if (category === "אחר" && detectCategory(name, {})) return;
     set(ref(db, `lists/${room}/catMemory/${histKey(name)}`), { name, category, at: Date.now() });
   }
   function addItem(name, opts = {}) {
@@ -979,6 +986,10 @@ function start() {
     showToast._t = setTimeout(() => $("toast").style.display = "none", 3500);
   }
   function openAddSheet() {
+    catManual = false; // manual override applies to one entry only, never sticks across sheet opens
+    const v = $("itemName").value.trim();
+    const detected = v ? detectCategory((splitQtyName(v) || {}).name || v, catMemory) : null;
+    catSelect.value = detected || "אחר";
     $("addOverlay").style.display = "flex";
     setTimeout(() => $("itemName").focus(), 60);
   }
@@ -1030,7 +1041,8 @@ function start() {
       }
     }
     addItem(name, {
-      qty: $("itemQty").value.trim(), category: catSelect.value,
+      qty: $("itemQty").value.trim(),
+      category: catManual ? catSelect.value : (detectCategory(name, catMemory) || catSelect.value),
       note: $("itemNote").value.trim(), price: parsePrice($("itemPrice").value), urgent: urgentOn,
       manualCategory: catManual
     });
@@ -1048,8 +1060,8 @@ function start() {
     if (!v) { catManual = false; return; }
     if (catManual) return;
     const sp = splitQtyName(v);
-    const detected = detectCategory(sp ? sp.name : v, catMemory);
-    if (detected && catSelect.value !== detected) {
+    const detected = detectCategory(sp ? sp.name : v, catMemory) || "אחר";
+    if (catSelect.value !== detected) {
       catSelect.value = detected;
       catSelect.classList.remove("cat-flash"); void catSelect.offsetWidth; catSelect.classList.add("cat-flash");
     }
@@ -1490,6 +1502,35 @@ function start() {
     try { importWaText(await f.text()); } catch { alert("לא הצלחתי לקרוא את הקובץ"); }
   };
   $("menuNotify").onclick = () => { closeDrawer(); toggleNotify(); };
+  $("menuUsers").onclick = () => { closeDrawer(); showUsers(); };
+  function showUsers() {
+    const people = new Map();
+    const touch = (name, at, extra) => {
+      const n = String(name || "").trim(); if (!n) return;
+      const p = people.get(n) || { name: n, lastAt: 0, items: 0, receipts: 0, shopping: false };
+      if (at && at > p.lastAt) p.lastAt = at;
+      Object.assign(p, extra || {}); people.set(n, p);
+    };
+    Object.values(items).forEach(i => { touch(i.addedBy, i.addedAt); const p = people.get(String(i.addedBy||"").trim()); if (p) p.items++; });
+    Object.values(receipts).forEach(r => { touch(r.addedBy, r.createdAt || r.date); const p = people.get(String(r.addedBy||"").trim()); if (p) p.receipts++; });
+    Object.values(presence).forEach(pr => { if (pr?.name) touch(pr.name, pr.at, { shopping: Date.now() - pr.at < 2 * 3600 * 1000 }); });
+    if (myName) touch(myName, 0);
+    const list = [...people.values()].sort((a, b) => (b.shopping - a.shopping) || (b.lastAt - a.lastAt));
+    const lastLabel = at => !at ? "" : (Date.now() - at < 86400000 ? "פעיל/ה " + ago(at) : "פעיל/ה לאחרונה ב־" + fmtDate(at));
+    const rows = list.length ? list.map(p => `<div style="display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid var(--border)">
+      <div><b>${esc(p.name)}</b>${p.name === myName ? ' <span style="color:var(--green);font-weight:700">(אני)</span>' : ""}${p.shopping ? ' <span>🛒 בסופר עכשיו</span>' : ""}
+      <div style="color:var(--muted);font-size:13px">${[lastLabel(p.lastAt), p.items ? p.items + " פריטים ברשימה" : "", p.receipts ? p.receipts + " קבלות" : ""].filter(Boolean).join(" · ")}</div></div>
+    </div>`).join("") : `<p style="color:var(--muted)">עוד אין משתמשים ברשימה — הוסיפו פריט ראשון והשם שלכם יופיע כאן.</p>`;
+    openSheet("👥 משתמשים ברשימה", `${rows}
+      <label style="margin-top:14px">השם שלי במכשיר הזה</label>
+      <input id="myNameInput" value="${esc(myName)}" placeholder="למשל: אסי">
+      <p style="color:var(--muted);font-size:13px">השמות הם לפי מה שכל אחד כתב במכשיר שלו — אין חשבונות או סיסמאות, הקישור לרשימה הוא המפתח.</p>`, () => {
+      const v = $("myNameInput").value.trim(); if (!v) return false;
+      myName = v; localStorage.setItem("shopping_name", v); render();
+      showToast("השם עודכן: " + v);
+    });
+    $("sheetSave").textContent = "שמירת השם שלי";
+  }
   $("menuShareLink").onclick = () => { closeDrawer(); showShareSheet(room, appTitle); };
   $("menuNewFamily").onclick = () => { location.search = "?r=new"; };
   $("menuJoin").onclick = () => {
@@ -1951,6 +1992,7 @@ function start() {
     $("sheetTitle").textContent = title;
     $("sheetBody").innerHTML = bodyHtml;
     sheetSaveFn = onSave;
+    $("sheetSave").textContent = "שמירה";
     $("overlay").style.display = "flex";
   }
   $("sheetCancel").onclick = () => $("overlay").style.display = "none";
