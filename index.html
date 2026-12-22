@@ -158,6 +158,12 @@
   #drawer h2{margin:2px 4px 12px;font-size:18px}
   .menubtn{display:flex;align-items:center;gap:12px;width:100%;border:none;background:var(--soft);color:var(--text);border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin:7px 0;text-align:right;min-height:52px}
   .menubtn.on{background:var(--green);color:#fff}
+  .qtybadge{display:inline-flex;align-items:baseline;gap:4px;background:var(--soft);border:1.5px solid var(--border);border-radius:99px;padding:1px 11px 2px;margin-inline-start:9px;vertical-align:2px;white-space:nowrap}
+  .qtybadge b{font-size:21px;font-weight:800;color:var(--green-dark);letter-spacing:.3px}
+  .qtybadge span{font-size:13px;font-weight:600;color:var(--muted)}
+  .mitem .qtybadge{padding:2px 14px 3px;margin-inline-start:12px}
+  .mitem .qtybadge b{font-size:30px}
+  .mitem .qtybadge span{font-size:17px}
   @media (max-width:600px){
     body{padding-bottom:148px}
     main{padding:9px 10px}
@@ -200,6 +206,7 @@
   <button class="menubtn" id="menuMarket">🏪 מצב סופר</button>
   <button class="menubtn" id="menuBarcode">📷 סריקת ברקוד</button>
   <button class="menubtn" id="menuFridge">📸 צלם רשימה מהמקרר</button>
+  <button class="menubtn" id="menuWaImport">💬 ייבוא מוואטסאפ</button>
   <button class="menubtn" id="menuWa">💬 שיתוף בוואטסאפ</button>
   <button class="menubtn" id="menuNotify">🔔 הפעל התראות</button>
   <button class="menubtn" id="menuClose">✕ סגירה</button>
@@ -240,6 +247,7 @@
 <input type="file" id="receiptGallery" accept="image/*" hidden>
 <input type="file" id="fridgeCamera" accept="image/*" capture="environment" hidden>
 <input type="file" id="fridgeGallery" accept="image/*" hidden>
+<input type="file" id="waFile" accept=".txt,text/plain" hidden>
 <div class="toast" id="toast"><span id="toastText"></span><button id="toastUndo">בטל מחיקה</button></div>
 
 <div class="overlay" id="overlay">
@@ -475,6 +483,54 @@ function parseFridgeText(text, detectFn) {
   return out;
 }
 
+
+// ----- WhatsApp import parser: chat text/export -> item rows (reuses fridge parser) -----
+function parseWhatsAppText(text, detectFn) {
+  const segments = [];
+  const tsRe = /^\[?\d{1,2}[./]\d{1,2}[./]\d{2,4},?\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?\]?\s*[-–—]?\s*([^:]{1,40}):\s*(.*)$/i;
+  const tsRe2 = /^\[\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?,?\s+\d{1,2}[./]\d{1,2}[./]\d{2,4}\]\s*([^:]{1,40}):\s*(.*)$/i;
+  const junkRe = /^(<המדיה לא נכללה>|<media omitted>|image omitted|video omitted|audio omitted|sticker omitted|gif omitted|document omitted|הודעה זו נמחקה|this message was deleted|ההודעות והשיחות מוצפנות|messages and calls are end-to-end encrypted)/i;
+  for (let raw of String(text || "").replace(/\u200e|\u200f/g, "").split(/\r?\n/)) {
+    let line = raw.trim();
+    if (!line) continue;
+    const m = line.match(tsRe) || line.match(tsRe2);
+    if (m) line = m[2].trim();
+    else if (/^\[?\d{1,2}[./]\d{1,2}[./]\d{2,4}/.test(line)) continue; // system line
+    if (!line || junkRe.test(line)) continue;
+    // protect decimal commas, then split comma/semicolon lists
+    line = line.replace(/(\d),(\d)/g, "$1$2");
+    for (let seg of line.split(/[,;•·]+/)) {
+      seg = seg.replace(//g, ",").trim()
+        .replace(/^(היי|שלום|בבקשה|צריך|צריכים|לקנות|תקנה|תקני|תביא|תביאי|תוסיף|תוסיפי)\s+/,"")
+        .replace(/\s+(בבקשה|תודה)$/,"").trim();
+      if (seg) segments.push(seg);
+    }
+  }
+  return parseFridgeText(segments.join("\n"), detectFn);
+}
+
+// Big quantity badge: "3" -> ×3, "1 ק״ג" -> ×1 ק״ג, free text stays as-is
+function qtyBadgeHtml(qty) {
+  const q = String(qty || "").trim();
+  if (!q) return "";
+  const m = q.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+  if (!m) return `<span class="qtybadge"><span>${esc(q)}</span></span>`;
+  const num = m[1].replace(",", ".").replace(/\.0+$/, "");
+  return `<span class="qtybadge"><b>×${esc(num)}</b>${m[2] ? `<span>${esc(m[2])}</span>` : ""}</span>`;
+}
+
+// Friendly added-date: היום/אתמול + time, else d.m
+function addedDateLabel(ts) {
+  if (!ts) return "";
+  const d = new Date(ts), now = new Date();
+  const time = d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 86400000);
+  if (diff === 0) return `היום ${time}`;
+  if (diff === 1) return `אתמול ${time}`;
+  return d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric" });
+}
+
 function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   const room = new URLSearchParams(location.search).get("r") || window.DEFAULT_ROOM || "family";
   const app = initializeApp(cfg);
@@ -499,6 +555,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   let expandedReceipt = null;
   let review = null;
   let fridgeReview = null;
+  let importReviewTitle = "📸 בדיקת הרשימה מהמקרר";
   let listsMeta = null;
   let currentList = localStorage.getItem("shopping_list") || DEFAULT_LIST;
   let knownItemIds = null;
@@ -640,13 +697,14 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   }
 
   function render() {
-    $("tabList").classList.toggle("active", view === "list" || view.startsWith("fridge"));
+    $("tabList").classList.toggle("active", view === "list" || view.startsWith("fridge") || view.startsWith("wa"));
     $("tabReceipts").classList.toggle("active", view === "receipts" || view === "review" || view === "ocr");
     $("addbar").style.display = view === "list" ? "" : "none";
     document.body.style.paddingBottom = view === "list" ? "" : "30px";
     if (view === "list") renderList();
     else if (view === "receipts") renderReceipts();
     else if (view === "fridge") renderFridgeIntro();
+    else if (view === "waimport") renderWaImport();
     // review/ocr views render themselves; Firebase updates must not wipe edits
   }
 
@@ -837,8 +895,8 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     $("marketSub").textContent = open.length ? `נשארו ${open.length} פריטים` : "סיימתם הכול! 🎉";
     $("marketProgress").style.width = entries.length ? `${(entries.length - open.length) / entries.length * 100}%` : "0";
     $("marketList").innerHTML = open.length ? open.map(i => `<div class="mitem" data-market="${i.id}">
-      <div class="mcheck"></div><div><div class="mname">${i.urgent ? "🔥 " : ""}${esc(i.name)}</div>
-      ${i.qty || i.note ? `<div class="mmeta">${esc([i.qty, i.note].filter(Boolean).join(" · "))}</div>` : ""}</div></div>`).join("")
+      <div class="mcheck"></div><div><div class="mname">${i.urgent ? "🔥 " : ""}${esc(i.name)}${qtyBadgeHtml(i.qty)}</div>
+      ${i.note ? `<div class="mmeta">${esc(i.note)}</div>` : ""}</div></div>`).join("")
       : `<div class="empty" style="font-size:22px">🎉<br>הכול בעגלה</div>`;
     document.querySelectorAll("[data-market]").forEach(el => el.onclick = () => {
       const it = items[el.dataset.market];
@@ -953,11 +1011,11 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   }
 
   function itemHtml(i) {
-    const meta = [i.qty, parsePrice(i.price) ? money(parsePrice(i.price)) : "", i.addedBy ? `הוסיף/ה ${i.addedBy}` : ""].filter(Boolean).join(" · ");
+    const meta = [i.addedBy ? `הוסיף/ה ${i.addedBy}` : "", addedDateLabel(i.addedAt), parsePrice(i.price) ? money(parsePrice(i.price)) : ""].filter(Boolean).join(" · ");
     return `<div class="item ${i.bought ? "bought" : ""} ${i.urgent && !i.bought ? "urgent" : ""}">
       <button class="check" data-toggle="${i.id}" aria-label="סמן כנקנה">${i.bought ? "✓" : ""}</button>
       <div class="grow">
-        <div class="name">${i.urgent && !i.bought ? "🔥 " : ""}${esc(i.name)}</div>
+        <div class="name">${i.urgent && !i.bought ? "🔥 " : ""}${esc(i.name)}${qtyBadgeHtml(i.qty)}</div>
         ${i.note ? `<div class="note">${esc(i.note)}</div>` : ""}
         ${meta ? `<div class="meta">${esc(meta)}</div>` : ""}
       </div>
@@ -1030,6 +1088,12 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   $("fridgeCamera").onchange = e => { if (e.target.files[0]) scanFridge(e.target.files[0]); e.target.value = ""; };
   $("fridgeGallery").onchange = e => { if (e.target.files[0]) scanFridge(e.target.files[0]); e.target.value = ""; };
   $("menuWa").onclick = () => { closeDrawer(); shareWhatsApp(); };
+  $("menuWaImport").onclick = () => { closeDrawer(); setView("waimport"); };
+  $("waFile").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    try { importWaText(await f.text()); } catch { alert("לא הצלחתי לקרוא את הקובץ"); }
+  };
   $("menuNotify").onclick = () => { closeDrawer(); toggleNotify(); };
   $("tabList").onclick = () => setView("list");
   $("tabReceipts").onclick = () => setView("receipts");
@@ -1212,6 +1276,40 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   }
 
 
+
+  // ---------- WhatsApp import ----------
+  function importWaText(text) {
+    const rows = parseWhatsAppText(text, n => detectCategory(n, catMemory));
+    if (!rows.length) { alert("לא מצאתי פריטים בטקסט. הדביקו רשימה, פריט בכל שורה או מופרדים בפסיקים."); return false; }
+    openFridgeReview(rows, "💬 ייבוא מוואטסאפ");
+    return true;
+  }
+  function renderWaImport() {
+    $("statusLine").textContent = `מייבאים רשימה מוואטסאפ לרשימת ${listName(currentList)}`;
+    $("progress").style.width = "0";
+    $("main").innerHTML = `<div class="setup"><h2 style="margin-top:0">💬 ייבוא מוואטסאפ</h2>
+      <p>הדביקו הודעה או רשימה מוואטסאפ — פריט בכל שורה, או מופרדים בפסיקים (״חלב, ביצים, לחם״). אפשר גם להדביק ייצוא צ׳אט שלם, והאפליקציה תוציא ממנו את הפריטים. לפני ההוספה תראו מסך בדיקה.</p>
+      <p>באנדרואיד אפשר גם לשתף הודעה מוואטסאפ ישירות לאפליקציה ״קניות״ (אחרי התקנה למסך הבית). באייפון השיתוף הישיר לא נתמך — מדביקים כאן.</p>
+      <div class="field"><label>הטקסט מוואטסאפ</label>
+      <textarea id="waText" placeholder="חלב, ביצים, לחם x2&#10;או:&#10;[22.12.2026, 16:00] אמא: אוכל לחתולים"></textarea></div>
+      <button class="bigbtn" id="waTextBtn">➡️ המשך לבדיקה</button>
+      <button class="bigbtn alt" id="waFileBtn">📄 טען קובץ ייצוא צ׳אט (.txt)</button>
+      <button class="bigbtn alt" id="waBack">חזרה לרשימה</button></div>`;
+    $("waTextBtn").onclick = () => importWaText($("waText").value);
+    $("waFileBtn").onclick = () => $("waFile").click();
+    $("waBack").onclick = () => setView("list");
+  }
+  // PWA share_target (Android share sheet): ?share_text=...
+  (function handleShareTarget() {
+    const params = new URLSearchParams(location.search);
+    const shared = [params.get("share_title"), params.get("share_text"), params.get("share_url")]
+      .filter(Boolean).join("\n").trim();
+    if (!shared) return;
+    params.delete("share_title"); params.delete("share_text"); params.delete("share_url");
+    history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : ""));
+    setTimeout(() => importWaText(shared), 700); // let catMemory load
+  })();
+
   // ---------- Fridge list photo ----------
   function renderFridgeIntro() {
     $("statusLine").textContent = `מצלמים את הרשימה מהמקרר — הפריטים ייכנסו לרשימת ${listName(currentList)}`;
@@ -1268,7 +1366,8 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     }
   }
 
-  function openFridgeReview(rows) {
+  function openFridgeReview(rows, title) {
+    importReviewTitle = title || "📸 בדיקת הרשימה מהמקרר";
     fridgeReview = rows;
     view = "fridgeReview"; render(); renderFridgeReview();
     window.scrollTo(0, 0);
@@ -1285,7 +1384,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     $("statusLine").textContent = "בדקו ותקנו לפני ההוספה";
     const chosen = fridgeReview.filter(r => r.include && r.name).length;
     $("main").innerHTML = `
-      <div class="cat" style="font-size:17px">📸 בדיקת הרשימה מהמקרר — לרשימת ${esc(listName(currentList))}</div>
+      <div class="cat" style="font-size:17px">${esc(importReviewTitle)} — לרשימת ${esc(listName(currentList))}</div>
       <p style="color:var(--muted);font-size:14px;margin:2px 4px 8px">תקנו שמות וקטגוריות, בטלו סימון למה שלא צריך. שום דבר לא נוסף עד שתלחצו הוספה.</p>
       ${fridgeReview.map((r, idx) => `<div class="fridgerow ${r.include ? "" : "off"}">
         <input type="checkbox" class="finc" ${r.include ? "checked" : ""} aria-label="כלול פריט">
