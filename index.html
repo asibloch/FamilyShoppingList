@@ -40,10 +40,10 @@
   .cat{font-size:13px;font-weight:700;color:var(--cat);margin:16px 4px 6px;display:flex;align-items:center;gap:8px}
   .catdot{width:15px;height:15px;border-radius:50%;flex:0 0 auto;border:2px solid rgba(255,255,255,.75);box-shadow:0 0 0 1px var(--border);cursor:pointer;padding:0}
   .catdot.static{cursor:default}
-  .catrow{display:flex;align-items:center;gap:10px;margin-top:9px;border:2px solid var(--catcolor,var(--border));background:color-mix(in srgb,var(--catcolor,var(--border)) 16%,var(--input));border-radius:14px;padding:5px 13px;min-height:54px}
-  .catrow label{font-size:14px;font-weight:700;color:var(--cat);flex:0 0 auto;margin:0}
-  .catrow .catdot{width:17px;height:17px}
-  .catrow select{flex:1 1 auto;min-width:0;width:100%;border:none;background:transparent;font-size:17px;font-weight:700;color:var(--text);padding:9px 2px;cursor:pointer}
+  .catrow{display:flex;align-items:center;gap:8px;margin-top:7px;border:2px solid var(--catcolor,var(--border));background:color-mix(in srgb,var(--catcolor,var(--border)) 16%,var(--input));border-radius:12px;padding:3px 11px;min-height:44px}
+  .catrow label{font-size:13px;font-weight:700;color:var(--cat);flex:0 0 auto;margin:0}
+  .catrow .catdot{width:15px;height:15px}
+  .catrow select{flex:1 1 auto;min-width:0;width:100%;border:none;background:transparent;font-size:16px;font-weight:700;color:var(--text);padding:6px 2px;cursor:pointer}
   .swatches{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
   .swatch{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.75);box-shadow:0 0 0 1px var(--border);cursor:pointer;padding:0;flex:0 0 auto}
   .swatch.sel{box-shadow:0 0 0 3px var(--text)}
@@ -68,11 +68,19 @@
   #fab{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:20px;width:66px;height:66px;border-radius:50%;border:none;background:var(--green);color:#fff;font-size:38px;line-height:1;font-weight:400;cursor:pointer;z-index:7;box-shadow:0 6px 20px rgba(0,0,0,.28);display:none;align-items:center;justify-content:center}
   #fab:active{transform:scale(.94)}
   #addOverlay{z-index:8}
-  .addsheet .row{display:flex;gap:8px;flex-wrap:wrap}
-  .addsheet input,.addsheet select{border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;background:var(--input);color:var(--text)}
-  #itemName{flex:1 1 100%;min-width:0;font-size:18px;padding:14px}
-  #addBtn{flex:1;background:var(--green);color:#fff;border:none;border-radius:12px;padding:14px;font-size:18px;font-weight:700;cursor:pointer;min-height:54px}
-  #addCancel{flex:0 0 96px;background:var(--soft);color:var(--text);border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
+  .sheet.addsheet{padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+  .addsheet h2{font-size:17px;margin:0 0 8px}
+  .addsheet .row{display:flex;gap:7px;flex-wrap:nowrap;align-items:stretch}
+  .addsheet input,.addsheet select{border:1px solid var(--border);border-radius:11px;padding:10px;font-size:16px;background:var(--input);color:var(--text)}
+  .namewrap{position:relative}
+  #itemName{width:100%;min-width:0;font-size:17px;padding:11px 13px 11px 50px}
+  #micBtn{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:40px;border:none;border-radius:50%;background:transparent;font-size:20px;line-height:1;padding:0;cursor:pointer}
+  #micBtn:active{background:var(--soft)}
+  .addsheet .togglebtn{min-height:44px;padding:0 11px}
+  .addsheet #moreBtn{flex:1}
+  .addsheet .actions{margin-top:10px;gap:8px}
+  #addBtn{flex:1;background:var(--green);color:#fff;border:none;border-radius:11px;padding:11px;font-size:17px;font-weight:700;cursor:pointer;min-height:48px}
+  #addCancel{flex:0 0 84px;background:var(--soft);color:var(--text);border:none;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;min-height:48px}
   .landing{background:var(--card);border-radius:18px;padding:22px 18px;box-shadow:var(--shadow);line-height:1.6}
   .landing h2{margin:0 0 6px;font-size:22px}
   .landing p{color:var(--cat);margin:6px 0}
@@ -90,7 +98,7 @@
   .cat-flash{animation:catFlash .7s ease-out}
   .togglebtn{border:1px solid var(--border);background:var(--soft);color:var(--text);border-radius:12px;padding:0 12px;font-size:15px;font-weight:700;cursor:pointer;min-height:48px}
   .togglebtn.on{background:var(--urgent-bg);border-color:var(--urgent-border);color:var(--urgent-border)}
-  .morerow{display:none;margin-top:8px;gap:8px}
+  .morerow{display:none;margin-top:7px;gap:7px}
   .morerow.open{display:flex}
   #itemNote{flex:1;min-width:0}
   #itemPrice{width:110px}
@@ -98,15 +106,15 @@
   .toast{position:fixed;bottom:104px;right:50%;transform:translateX(50%);background:#17352a;color:#fff;border-radius:99px;padding:10px 18px;font-size:14px;display:none;z-index:9;align-items:center;gap:14px;white-space:nowrap}
   .toast button{background:none;border:none;color:#7fe3bb;font-weight:700;font-size:14px;cursor:pointer}
   .overlay{position:fixed;inset:0;background:rgba(10,30,22,.5);display:none;align-items:flex-end;z-index:10}
-  .sheet{background:var(--card);color:var(--text);width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
-  .sheet h2{margin:0 0 12px;font-size:19px}
-  .sheet label{font-size:13px;color:var(--cat);display:block;margin:10px 0 4px}
-  .sheet input,.sheet select{width:100%;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;background:var(--input);color:var(--text)}
-  .sheet .stepper input{width:80px}
-  .sheet .checkrow{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:16px;cursor:pointer}
+  .sheet{background:var(--card);color:var(--text);width:100%;max-width:560px;margin:0 auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
+  .sheet h2{margin:0 0 9px;font-size:18px}
+  .sheet label{font-size:13px;color:var(--cat);display:block;margin:8px 0 3px}
+  .sheet input,.sheet select{width:100%;border:1px solid var(--border);border-radius:11px;padding:10px;font-size:16px;background:var(--input);color:var(--text)}
+  .sheet .stepper input{width:72px}
+  .sheet .checkrow{display:flex;align-items:center;gap:10px;margin-top:11px;font-size:16px;cursor:pointer}
   .sheet .checkrow input{width:24px;height:24px;accent-color:#e05252}
-  .sheet .actions{display:flex;gap:10px;margin-top:18px}
-  .sheet .actions button{flex:1;border:none;border-radius:12px;padding:13px;font-size:16px;font-weight:700;cursor:pointer}
+  .sheet .actions{display:flex;gap:9px;margin-top:13px}
+  .sheet .actions button{flex:1;border:none;border-radius:11px;padding:11px;font-size:16px;font-weight:700;cursor:pointer;min-height:48px}
   .primary{background:var(--green);color:#fff}
   .ghost{background:var(--soft);color:var(--text)}
   .setup{background:var(--card);border-radius:16px;padding:20px 18px;line-height:1.65;font-size:15px;box-shadow:var(--shadow)}
@@ -215,14 +223,14 @@
     .meta{font-size:13px}
     .check{width:36px;height:36px;font-size:19px}
     .iconbtn{width:40px;height:40px;font-size:17px}
-    .addsheet .row{gap:7px}
-    #itemName{font-size:18px;padding:13px}
-    .stepper button{width:40px;min-height:46px}
-    .stepper input{width:50px;font-size:16px;padding:10px 4px}
-    .catrow select{font-size:17px}
-    .togglebtn{min-height:46px;font-size:15px;padding:0 11px}
-    #itemNote{font-size:16px;padding:11px}
-    #itemPrice{font-size:16px;padding:11px;width:96px}
+    .addsheet .row{gap:6px}
+    #itemName{font-size:17px;padding:11px 12px 11px 50px}
+    .stepper button{width:40px;min-height:44px}
+    .stepper input{width:50px;font-size:16px;padding:9px 4px}
+    .catrow select{font-size:16px}
+    .togglebtn{min-height:44px;font-size:15px;padding:0 10px}
+    #itemNote{font-size:16px;padding:10px}
+    #itemPrice{font-size:16px;padding:10px;width:92px}
     .clearbtn{font-size:15px;padding:10px 20px}
     .toast{bottom:104px;font-size:15px}
   }
@@ -263,21 +271,21 @@
 <div class="overlay" id="addOverlay">
   <div class="sheet addsheet">
     <h2>➕ מה צריך לקנות?</h2>
-    <div class="row">
+    <div class="namewrap">
       <input id="itemName" placeholder="למשל: חלב, או שלוש חבילות ביצים" autocomplete="off">
+      <button type="button" id="micBtn" aria-label="הוספה בקול" title="הוספה בקול">🎤</button>
     </div>
     <div class="catrow" id="catRow">
       <span class="catdot static" id="catDot"></span>
       <label for="itemCat">קטגוריה</label>
       <select id="itemCat"></select>
     </div>
-    <div class="row" style="margin-top:9px">
+    <div class="row" style="margin-top:7px">
       <div class="stepper">
         <button type="button" id="qtyMinus" aria-label="הפחת כמות">−</button>
         <input id="itemQty" placeholder="כמות" autocomplete="off" inputmode="text">
         <button type="button" id="qtyPlus" aria-label="הוסף כמות">+</button>
       </div>
-      <button type="button" class="togglebtn" id="micBtn" aria-label="הוספה בקול" title="הוספה בקול">🎤</button>
       <button type="button" class="togglebtn" id="urgentBtn" aria-pressed="false" aria-label="דחוף" title="דחוף">🔥</button>
       <button type="button" class="togglebtn" id="moreBtn" aria-expanded="false">עוד ▾</button>
     </div>
