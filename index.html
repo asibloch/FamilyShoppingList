@@ -114,6 +114,32 @@
   .warn{background:var(--urgent-bg);border:1px solid var(--urgent-border);border-radius:12px;padding:12px;margin:10px 0;font-size:15px}
   .offline{background:#b3261e;color:#fff;text-align:center;font-size:13px;padding:6px;display:none}
 
+
+  .listbar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;align-items:center}
+  .listchip{flex:0 0 auto;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:99px;padding:10px 18px;font-size:16px;font-weight:700;cursor:pointer;min-height:48px}
+  .listchip.active{background:var(--green);color:#fff;border-color:var(--green)}
+  .actionrow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}
+  .actionbtn{flex:0 0 auto;border:1px solid var(--border);background:var(--soft);color:var(--text);border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer;min-height:48px}
+  .actionbtn.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .duechip{border-color:#e8a33d;background:#fff7e8;color:#7a4d00}
+  html[data-theme="dark"] .duechip{background:#3a2d14;color:#ffd9a0}
+  .priceup{color:#d33;font-weight:800}.pricedown{color:var(--green-dark);font-weight:800}
+  #marketMode{position:fixed;inset:0;background:var(--bg);color:var(--text);z-index:20;display:none;flex-direction:column}
+  #marketMode.open{display:flex}
+  #marketMode .mhead{background:var(--green);color:#fff;padding:18px 16px}
+  #marketMode .mhead h2{margin:0;font-size:26px}
+  #marketList{flex:1;overflow-y:auto;padding:14px 12px 30px;max-width:640px;width:100%;margin:0 auto}
+  .mitem{display:flex;align-items:center;gap:16px;background:var(--card);border-radius:18px;padding:22px 18px;margin:10px 0;box-shadow:var(--shadow);cursor:pointer;min-height:84px}
+  .mitem .mcheck{width:52px;height:52px;border-radius:50%;border:3px solid var(--green);flex:0 0 auto}
+  .mitem .mname{font-size:26px;font-weight:700}
+  .mitem .mmeta{font-size:17px;color:var(--muted)}
+  #marketExit{margin:12px;border:none;border-radius:14px;padding:18px;font-size:20px;font-weight:800;background:var(--soft);color:var(--text);cursor:pointer;min-height:64px}
+  #scanOverlay{position:fixed;inset:0;background:#000;z-index:21;display:none;flex-direction:column}
+  #scanOverlay.open{display:flex}
+  #scanVideo{flex:1;width:100%;object-fit:cover}
+  #scanOverlay .sbar{padding:14px;display:flex;gap:10px;background:#111}
+  #scanOverlay .sbar button{flex:1;border:none;border-radius:12px;padding:16px;font-size:17px;font-weight:700;cursor:pointer;min-height:56px}
+
   @media (max-width:600px){
     body{padding-bottom:210px}
     header{padding:16px 16px 12px}
@@ -176,6 +202,17 @@
     <input id="itemNote" placeholder="הערה (למשל: רק של תנובה)" autocomplete="off">
     <input id="itemPrice" placeholder="מחיר ₪" autocomplete="off" inputmode="decimal">
   </div>
+</div>
+
+
+<div id="marketMode">
+  <div class="mhead"><h2 id="marketTitle">🏪 מצב סופר</h2><div class="sub" id="marketSub"></div><div class="bar"><div id="marketProgress"></div></div></div>
+  <div id="marketList"></div>
+  <button id="marketExit">✕ יציאה ממצב סופר</button>
+</div>
+<div id="scanOverlay">
+  <video id="scanVideo" playsinline muted></video>
+  <div class="sbar"><button id="scanManual" class="ghost">⌨️ הזנת מק״ט ידנית</button><button id="scanClose" class="primary">סגור</button></div>
 </div>
 
 <input type="file" id="receiptCamera" accept="image/*" capture="environment" hidden>
@@ -323,6 +360,8 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   const historyRef = ref(db, `lists/${room}/history`);
   const presenceRef = ref(db, `lists/${room}/presence`);
   const receiptsRef = ref(db, `lists/${room}/receipts`);
+  const listsMetaRef = ref(db, `lists/${room}/listsMeta`);
+  const DEFAULT_LIST = "super";
 
   let myName = localStorage.getItem("shopping_name") || "";
   let items = {};
@@ -335,6 +374,10 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   let view = "list";
   let expandedReceipt = null;
   let review = null;
+  let listsMeta = null;
+  let currentList = localStorage.getItem("shopping_list") || DEFAULT_LIST;
+  let knownItemIds = null;
+  let wakeLock = null;
 
   const catSelect = $("itemCat");
   catSelect.innerHTML = CATEGORIES.map(c => `<option>${c}</option>`).join("");
@@ -343,7 +386,25 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   window.addEventListener("online", () => $("offlineBanner").style.display = "none");
   window.addEventListener("offline", () => $("offlineBanner").style.display = "block");
 
-  onValue(itemsRef, snap => { items = snap.val() || {}; render(); }, err => {
+  onValue(listsMetaRef, snap => {
+    listsMeta = snap.val() || {};
+    if (!Object.keys(listsMeta).length) {
+      set(ref(db, `lists/${room}/listsMeta/${DEFAULT_LIST}`), { name: "סופר", createdAt: Date.now() });
+      listsMeta = { [DEFAULT_LIST]: { name: "סופר" } };
+    }
+    if (!listsMeta[currentList]) currentList = Object.keys(listsMeta)[0];
+    render();
+  });
+  onValue(itemsRef, snap => {
+    const next = snap.val() || {};
+    if (knownItemIds) {
+      for (const [id, v] of Object.entries(next)) {
+        if (!knownItemIds.has(id) && v && !v.bought && v.addedBy && v.addedBy !== myName) notifyNewItem(v);
+      }
+    }
+    knownItemIds = new Set(Object.keys(next));
+    items = next; render(); renderMarket();
+  }, err => {
     $("statusLine").textContent = "שגיאת חיבור למסד הנתונים — בדקו את כללי האבטחה";
     console.error(err);
   });
@@ -366,7 +427,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     ensureName(() => push(itemsRef, {
       name, qty: opts.qty || "", category: opts.category || "אחר",
       note: opts.note || "", price: opts.price || null, urgent: !!opts.urgent,
-      bought: false, addedBy: myName, addedAt: Date.now()
+      bought: false, addedBy: myName, addedAt: Date.now(), listId: opts.listId || currentList
     }));
   }
 
@@ -403,10 +464,11 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     if (!i?.name) return;
     const key = histKey(i.name);
     const prev = history[key] || {};
+    const events = [...(Array.isArray(prev.events) ? prev.events : []), Date.now()].slice(-20);
     set(ref(db, `lists/${room}/history/${key}`), {
       name: i.name, category: i.category || "אחר", qty: i.qty || "",
-      note: i.note || "", price: i.price || null,
-      count: (prev.count || 0) + 1, lastAt: Date.now()
+      note: i.note || "", price: i.price || null, sku: i.sku || prev.sku || "",
+      count: (prev.count || 0) + 1, lastAt: Date.now(), events
     });
   }
 
@@ -436,8 +498,205 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     else if (view === "receipts") renderReceipts();
     // review/ocr views render themselves; Firebase updates must not wipe edits
   }
+
+  const listName = id => listsMeta?.[id]?.name || "סופר";
+  const itemListId = i => i.listId || DEFAULT_LIST;
+
+  // ----- Notifications (best-effort; true push when fully closed needs FCM+server) -----
+  function notifyNewItem(v) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    if (localStorage.getItem("shopping_notify") !== "1") return;
+    const title = `🛒 ${v.addedBy} הוסיף/ה לרשימת ${listName(itemListId(v))}`;
+    const opts = { body: v.name + (v.qty ? ` (${v.qty})` : ""), icon: "icon.svg", tag: "shopping-new" };
+    if (navigator.serviceWorker?.ready) navigator.serviceWorker.ready.then(r => r.showNotification(title, opts)).catch(() => { try { new Notification(title, opts); } catch {} });
+    else try { new Notification(title, opts); } catch {}
+  }
+  function toggleNotify() {
+    if (!("Notification" in window)) { alert("הדפדפן הזה לא תומך בהתראות."); return; }
+    if (localStorage.getItem("shopping_notify") === "1" && Notification.permission === "granted") {
+      localStorage.setItem("shopping_notify", "0"); render(); return;
+    }
+    Notification.requestPermission().then(p => {
+      if (p === "granted") {
+        localStorage.setItem("shopping_notify", "1");
+        alert("התראות הופעלו 🔔\nתקבלו התראה כשמישהו אחר מוסיף פריט, כל עוד האפליקציה פתוחה או ברקע. כשהאפליקציה סגורה לגמרי לא יגיעו התראות (זה דורש שרת Push).");
+      } else alert("לא ניתנה הרשאת התראות. אפשר לאשר בהגדרות הדפדפן.");
+      render();
+    });
+  }
+
+  // ----- Smart reminders from purchase intervals -----
+  function dueSuggestions(openNames) {
+    const purchases = {}; // key -> {name, dates[]}
+    const add = (name, at) => { if (!name || !at) return; const k = histKey(name); (purchases[k] ||= { name, dates: [] }).dates.push(at); };
+    Object.values(receipts).forEach(r => (r.items || []).forEach(i => add(i.name, r.date || r.createdAt)));
+    Object.values(history).forEach(h => (Array.isArray(h.events) ? h.events : []).forEach(at => add(h.name, at)));
+    const out = [];
+    for (const [k, p] of Object.entries(purchases)) {
+      if (openNames.has(k)) continue;
+      const days = [...new Set(p.dates.map(d => Math.floor(d / 86400000)))].sort((a, b) => a - b);
+      if (days.length < 2) continue;
+      const intervals = days.slice(1).map((d, i) => d - days[i]).filter(d => d > 0);
+      if (!intervals.length) continue;
+      const avg = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+      const since = Math.floor(Date.now() / 86400000) - days[days.length - 1];
+      if (since >= Math.max(2, avg * 0.9)) out.push({ key: k, name: p.name, avg: Math.round(avg), since });
+    }
+    return out.sort((a, b) => b.since / b.avg - a.since / a.avg).slice(0, 6);
+  }
+
+  // ----- Price comparison from receipts -----
+  function priceChanges() {
+    const byKey = {};
+    const sorted = Object.values(receipts).sort((a, b) => (a.date || 0) - (b.date || 0));
+    for (const r of sorted) for (const i of (r.items || [])) {
+      const unit = i.unitPrice ?? (i.qty && i.total != null ? i.total / i.qty : null);
+      if (!i.name || unit == null || unit <= 0) continue;
+      const k = i.sku ? "sku:" + i.sku : "name:" + histKey(i.name);
+      (byKey[k] ||= []).push({ name: i.name, unit, date: r.date || r.createdAt || 0 });
+    }
+    const out = [];
+    for (const arr of Object.values(byKey)) {
+      if (arr.length < 2) continue;
+      const last = arr[arr.length - 1];
+      const prev = [...arr.slice(0, -1)].reverse().find(x => Math.abs(x.unit - last.unit) > 0.005) || arr[arr.length - 2];
+      if (!prev || prev.unit === last.unit) continue;
+      out.push({ name: last.name, last: last.unit, prev: prev.unit, pct: (last.unit - prev.unit) / prev.unit * 100, date: last.date });
+    }
+    return out.sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct)).slice(0, 10);
+  }
+
+  // ----- Multiple lists -----
+  function newList() {
+    openSheet("רשימה חדשה", `<label>שם הרשימה</label><input id="listNameInput" placeholder="למשל: פארם / שוק / חנות חיות">`, () => {
+      const name = $("listNameInput").value.trim(); if (!name) return false;
+      const r = push(listsMetaRef, { name, createdAt: Date.now() });
+      currentList = r.key; localStorage.setItem("shopping_list", currentList);
+    });
+    setTimeout(() => $("listNameInput")?.focus(), 50);
+  }
+  function editList() {
+    const ids = Object.keys(listsMeta || {});
+    openSheet("עריכת רשימה", `<label>שם הרשימה</label><input id="listRename" value="${esc(listName(currentList))}">
+      ${ids.length > 1 ? `<button type="button" class="bigbtn alt" id="listDelete" style="color:#d33">🗑️ מחק את הרשימה וכל הפריטים בה</button>` : ""}`, () => {
+      const name = $("listRename").value.trim(); if (!name) return false;
+      update(ref(db, `lists/${room}/listsMeta/${currentList}`), { name });
+    });
+    const del = $("listDelete");
+    if (del) del.onclick = () => {
+      if (!confirm(`למחוק את רשימת ״${listName(currentList)}״ וכל הפריטים בה?`)) return;
+      Object.entries(items).filter(([, v]) => itemListId(v) === currentList)
+        .forEach(([id]) => remove(ref(db, `lists/${room}/items/${id}`)));
+      remove(ref(db, `lists/${room}/listsMeta/${currentList}`));
+      currentList = ids.find(id => id !== currentList) || DEFAULT_LIST;
+      localStorage.setItem("shopping_list", currentList);
+      $("overlay").style.display = "none";
+    };
+  }
+
+  // ----- WhatsApp export -----
+  function shareWhatsApp() {
+    const open = Object.values(items).filter(i => itemListId(i) === currentList && !i.bought);
+    if (!open.length) { alert("הרשימה ריקה — אין מה לשתף."); return; }
+    const lines = [`🛒 רשימת קניות — ${listName(currentList)}`];
+    for (const cat of CATEGORIES) {
+      const inCat = open.filter(i => (i.category || "אחר") === cat);
+      if (!inCat.length) continue;
+      lines.push("", `*${cat}*`);
+      inCat.forEach(i => lines.push(`${i.urgent ? "🔥 " : "• "}${i.name}${i.qty ? ` — ${i.qty}` : ""}${i.note ? ` (${i.note})` : ""}`));
+    }
+    const text = lines.join("\n");
+    if (navigator.share) navigator.share({ text }).catch(() => window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank"));
+    else window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+  }
+
+  // ----- Barcode scan -----
+  let scanStream = null, scanTimer = null;
+  function lookupSku(sku) {
+    for (const r of Object.values(receipts)) for (const i of (r.items || [])) if (i.sku === sku) return i.name;
+    const h = Object.values(history).find(h => h.sku === sku);
+    return h?.name || "";
+  }
+  function stopScan() {
+    clearInterval(scanTimer); scanTimer = null;
+    scanStream?.getTracks().forEach(t => t.stop()); scanStream = null;
+    $("scanOverlay").classList.remove("open");
+  }
+  function skuFound(sku) {
+    stopScan();
+    const known = lookupSku(sku);
+    openSheet("📷 ברקוד נסרק", `<label>מק״ט</label><input id="skuCode" value="${esc(sku)}" inputmode="numeric">
+      <label>שם המוצר${known ? " (נמצא מהקבלות)" : ""}</label><input id="skuName" value="${esc(known)}" placeholder="מה זה המוצר?">
+      <label>כמות</label><input id="skuQty" placeholder="כמות">`, () => {
+      const name = $("skuName").value.trim(); if (!name) return false;
+      addItem(name, { qty: $("skuQty").value.trim(), note: "מק״ט " + $("skuCode").value.trim() });
+    });
+    setTimeout(() => $(known ? "skuQty" : "skuName")?.focus(), 50);
+  }
+  function manualSku() {
+    stopScan();
+    openSheet("⌨️ הזנת מק״ט", `<label>מק״ט / ברקוד</label><input id="manualSkuInput" inputmode="numeric" placeholder="למשל: 7290001234567">`, () => {
+      const sku = $("manualSkuInput").value.trim(); if (!sku) return false;
+      setTimeout(() => skuFound(sku), 50);
+    });
+    setTimeout(() => $("manualSkuInput")?.focus(), 50);
+  }
+  async function startScan() {
+    if (!("BarcodeDetector" in window) || !navigator.mediaDevices?.getUserMedia) {
+      alert("סריקת ברקוד במצלמה עובדת באנדרואיד (Chrome). באייפון אפשר להזין מק״ט ידנית.");
+      manualSku(); return;
+    }
+    try {
+      scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    } catch { alert("לא ניתנה גישה למצלמה."); manualSku(); return; }
+    $("scanOverlay").classList.add("open");
+    const video = $("scanVideo"); video.srcObject = scanStream; await video.play().catch(() => {});
+    const detector = new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39"] });
+    scanTimer = setInterval(async () => {
+      try {
+        const codes = await detector.detect(video);
+        if (codes.length && codes[0].rawValue) skuFound(codes[0].rawValue);
+      } catch {}
+    }, 350);
+  }
+  $("scanClose").onclick = stopScan;
+  $("scanManual").onclick = manualSku;
+
+  // ----- Supermarket mode -----
+  async function openMarket() {
+    $("marketMode").classList.add("open");
+    renderMarket();
+    try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {}
+  }
+  function closeMarket() {
+    $("marketMode").classList.remove("open");
+    wakeLock?.release().catch(() => {}); wakeLock = null;
+  }
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState === "visible" && $("marketMode").classList.contains("open")) {
+      try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {}
+    }
+  });
+  $("marketExit").onclick = closeMarket;
+  function renderMarket() {
+    if (!$("marketMode").classList.contains("open")) return;
+    const entries = Object.entries(items).map(([id, v]) => ({ id, ...v })).filter(i => itemListId(i) === currentList);
+    const open = entries.filter(i => !i.bought).sort((a, b) => (b.urgent - a.urgent) || (a.addedAt || 0) - (b.addedAt || 0));
+    $("marketTitle").textContent = `🏪 ${listName(currentList)}`;
+    $("marketSub").textContent = open.length ? `נשארו ${open.length} פריטים` : "סיימתם הכול! 🎉";
+    $("marketProgress").style.width = entries.length ? `${(entries.length - open.length) / entries.length * 100}%` : "0";
+    $("marketList").innerHTML = open.length ? open.map(i => `<div class="mitem" data-market="${i.id}">
+      <div class="mcheck"></div><div><div class="mname">${i.urgent ? "🔥 " : ""}${esc(i.name)}</div>
+      ${i.qty || i.note ? `<div class="mmeta">${esc([i.qty, i.note].filter(Boolean).join(" · "))}</div>` : ""}</div></div>`).join("")
+      : `<div class="empty" style="font-size:22px">🎉<br>הכול בעגלה</div>`;
+    document.querySelectorAll("[data-market]").forEach(el => el.onclick = () => {
+      const it = items[el.dataset.market];
+      if (it && !it.bought) { recordHistory(it); update(ref(db, `lists/${room}/items/${el.dataset.market}`), { bought: true }); }
+    });
+  }
+
   function renderList() {
-    const entries = Object.entries(items).map(([id, v]) => ({ id, ...v }));
+    const entries = Object.entries(items).map(([id, v]) => ({ id, ...v })).filter(i => itemListId(i) === currentList);
     const open = entries.filter(i => !i.bought);
     const bought = entries.filter(i => i.bought);
     $("statusLine").textContent = entries.length
@@ -453,7 +712,20 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     const shoppers = Object.values(presence).filter(p => p && Date.now() - p.at < 2 * 3600 * 1000);
     const iAmShopping = myName && shoppers.some(p => p.name === myName);
 
-    let html = `<div class="toolbar">
+    const notifyOn = localStorage.getItem("shopping_notify") === "1" && "Notification" in window && Notification.permission === "granted";
+    let html = `<div class="listbar">
+      ${Object.entries(listsMeta || { [DEFAULT_LIST]: { name: "סופר" } }).map(([id, m]) =>
+        `<button class="listchip ${id === currentList ? "active" : ""}" data-list="${id}">${esc(m.name || "רשימה")}</button>`).join("")}
+      <button class="listchip" id="newListBtn">➕ רשימה</button>
+      <button class="listchip" id="editListBtn" aria-label="עריכת רשימה">✏️</button>
+    </div>
+    <div class="actionrow">
+      <button class="actionbtn" id="marketBtn">🏪 מצב סופר</button>
+      <button class="actionbtn" id="barcodeBtn">📷 סריקת ברקוד</button>
+      <button class="actionbtn" id="waBtn">💬 שיתוף בוואטסאפ</button>
+      <button class="actionbtn ${notifyOn ? "on" : ""}" id="notifyBtn">${notifyOn ? "🔔 התראות פעילות" : "🔔 הפעל התראות"}</button>
+    </div>
+    <div class="toolbar">
       <input id="searchBox" placeholder="🔍 חיפוש ברשימה" autocomplete="off" value="${esc(search)}">
       <button id="shopBtn" class="${iAmShopping ? "active" : ""}">${iAmShopping ? "✓ אני בסופר" : "🛒 אני הולך לקנות"}</button>
     </div>`;
@@ -470,6 +742,11 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
       </div>`;
     }
 
+    const due = dueSuggestions(new Set(open.map(i => histKey(i.name))));
+    if (due.length && !q) {
+      html += `<div class="cat">⏰ אולי נגמר — לפי קצב הקניות שלכם</div>
+        <div class="chips">${due.map(d => `<button class="chip duechip" data-due="${esc(d.key)}" data-duename="${esc(d.name)}">+ ${esc(d.name)} (כל ~${d.avg} ימים)</button>`).join("")}</div>`;
+    }
     html += `<div class="chips">${STAPLES.map(s => `<button class="chip" data-staple="${esc(s)}">+ ${esc(s)}</button>`).join("")}</div>`;
     if (!entries.length) html += `<div class="empty">🛒<br>אין פריטים עדיין</div>`;
     else if (q && !openShown.length && !boughtShown.length) html += `<div class="empty">לא נמצא ״${esc(search)}״</div>`;
@@ -509,6 +786,17 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
       const nb = $("searchBox"); nb.focus(); nb.setSelectionRange(pos, pos);
     };
     $("shopBtn").onclick = toggleShopping;
+    document.querySelectorAll("[data-list]").forEach(b => b.onclick = () => { currentList = b.dataset.list; localStorage.setItem("shopping_list", currentList); render(); });
+    $("newListBtn").onclick = newList;
+    $("editListBtn").onclick = editList;
+    $("marketBtn").onclick = openMarket;
+    $("barcodeBtn").onclick = startScan;
+    $("waBtn").onclick = shareWhatsApp;
+    $("notifyBtn").onclick = toggleNotify;
+    document.querySelectorAll("[data-due]").forEach(b => b.onclick = () => {
+      const h = history[b.dataset.due];
+      addItem(b.dataset.duename, h ? { qty: h.qty, category: h.category, note: h.note, price: h.price } : {});
+    });
     document.querySelectorAll("[data-staple]").forEach(b => b.onclick = () => addItem(b.dataset.staple, {}));
     document.querySelectorAll("[data-history]").forEach(b => b.onclick = () => {
       const h = history[b.dataset.history]; if (!h) return;
@@ -601,6 +889,15 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
       <button class="bigbtn alt" id="galleryBtn">🖼️ בחר תמונה מהגלריה</button>
       <button class="bigbtn alt" id="manualBtn">✏️ הזנה ידנית</button>
       <div class="monthtotal">סך הקבלות החודש (${now.toLocaleDateString("he-IL", { month: "long" })})<b>${money(monthSum)}</b></div>`;
+    const changes = priceChanges();
+    if (changes.length) {
+      html += `<div class="cat" style="font-size:16px">📈 שינויי מחירים מהקבלות</div>` + changes.map(c => {
+        const up = c.pct > 0;
+        return `<div class="ritem" style="background:var(--card);border-radius:12px;padding:12px 14px;margin:6px 0;box-shadow:var(--shadow)">
+          <div>${esc(c.name)}<div class="rmeta">${money(c.prev)} ← ${money(c.last)} · ${fmtDate(c.date)}</div></div>
+          <span class="${up ? "priceup" : "pricedown"}">${up ? "▲" : "▼"} ${Math.abs(c.pct).toFixed(1)}%</span></div>`;
+      }).join("");
+    }
     if (!list.length) html += `<div class="empty">🧾<br>אין קבלות עדיין</div>`;
     html += list.map(r => {
       const open = expandedReceipt === r.id;
