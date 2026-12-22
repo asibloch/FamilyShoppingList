@@ -63,6 +63,8 @@
   .stepper button:last-child{border-radius:12px 0 0 12px}
   .stepper input{width:64px;text-align:center;border-radius:0;border-left:none;border-right:none}
   #itemCat{flex:1;min-width:0}
+  @keyframes catFlash{0%{box-shadow:0 0 0 3px var(--green);background:rgba(43,196,138,.25)}100%{box-shadow:none}}
+  .cat-flash{animation:catFlash .7s ease-out}
   .togglebtn{border:1px solid var(--border);background:var(--soft);color:var(--text);border-radius:12px;padding:0 12px;font-size:15px;font-weight:700;cursor:pointer;min-height:48px}
   .togglebtn.on{background:var(--urgent-bg);border-color:var(--urgent-border);color:var(--urgent-border)}
   .morerow{display:none;max-width:560px;margin:8px auto 0;gap:8px}
@@ -246,7 +248,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getDatabase, ref, push, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-const CATEGORIES = ["ירקות ופירות","חלב וביצים","לחם ומאפים","בשר ודגים","מזווה","קפואים","שתייה","ניקיון ובית","אחר"];
+const CATEGORIES = ["ירקות ופירות","חלב וביצים","לחם ומאפים","בשר ודגים","מזווה","קפואים","שתייה","ניקיון ובית","חיות","אחר"];
 const STAPLES = ["חלב","ביצים","לחם","גבינה צהובה","עגבניות","מלפפונים","בצל","תפוחי אדמה","אורז","פסטה","קפה","סוכר"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -294,6 +296,59 @@ function stepQty(input, delta) {
   input.value = n === 0 ? "" : (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100)) + (m[2] ? " " + m[2] : "");
 }
 
+
+
+// CAT_DETECT_START
+const CAT_KEYWORDS = [
+["חיות","אוכל לחתולים|אוכל לכלבים|מזון לחתולים|מזון לכלבים|מזון לחתול|מזון לכלב|אוכל לחתול|אוכל לכלב|חול לחתולים|חול חתולים|ארגז חול|חתולים|חתול|כלבים|כלב|רצועה|קולר|צעצוע לכלב|צעצוע לחתול|מתקן גירוד|אקווריום|דגי נוי|אוכל לדגים|מזון לדגים|אוכל לציפורים|מזון לציפורים|תוכי|אוגר|ארנב|חטיף לכלב|חטיפי כלבים|חטיף לחתול|שימורים לחתול|שימורי חתול|שקיות לאיסוף|וטרינר|נגד פרעושים|נגד קרציות|חיות מחמד|מזון לחיות|אוכל לחיות"],
+["קפואים","פיצה קפואה|ירקות קפואים|אפונה קפואה|תירס קפוא|פירות קפואים|דג קפוא|עוף קפוא|בשר קפוא|שניצל קפוא|המבורגר קפוא|בורקס קפוא|ציפס קפוא|לחם קפוא|פיתה קפואה|גלידה|גלידות|ארטיק|שלגון|סורבה|קפואים|קפואה|קפוא|מלאווח|גחנון|בצק עלים|בצק פילאס|קוביות קרח|קרח|וופל בלגי|קרפלך|כיסונים|אגרול|בצק שמרים|מאפה קפוא"],
+["שתייה","מיץ תפוזים|מיץ ענבים|מיץ תפוחים|מיץ|קוקה קולה|קולה|ספרייט|פאנטה|סודה|מים מינרליים|מים בטעמים|מים|בירה|יין אדום|יין לבן|יין|וודקה|וויסקי|ערק|משקה אנרגיה|משקאות|משקה|לימונדה|אייס טי|תה קר|קפה קר|רד בול|פריגת|תפוזינה|סירופ|תרכיז|סיידר|שמפניה|ליקר|טקילה|קמפרי|אפרול|גין|רום|ברנדי|קוניאק|מיץ לימון|לימון סחוט"],
+["חלב וביצים","חלב סויה|חלב שקדים|חלב שיבולת שועל|חלב עמיד|חלב טרי|חלב דל שומן|חלב|ביצי חופש|ביצים|ביצה|גבינה צהובה|גבינה לבנה|גבינת שמנת|גבינת עיזים|גבינת כבשים|גבינות|גבינה|גבינת|קוטג|יוגורט|שמנת מתוקה|שמנת חמוצה|שמנת|חמאה|מרגרינה|מוצרלה|פרמזן|בולגרית|צפתית|ריקוטה|מסקרפונה|קממבר|ברי|גאודה|אמנטל|חלומי|טבורוג|אשל|דנונה|מעדן חלב|מעדן|פודינג|שוקו|קרם פרש|טופו|סייטן|לבן|גיל"],
+["לחם ומאפים","לחם מחמצת|לחם מלא|לחם לבן|לחם שיפון|לחם כוסמין|לחם קל|פרוסות לחם|פירורי לחם|לחמניות|לחמנייה|לחמניה|לחם|פיתות|פיתה|חלות|חלה|בגט|קרואסון|קוראסון|בורקס|מאפים|מאפה|עוגיות|עוגייה|עוגיה|עוגות|עוגה|עוגת|צנימים|טוסט|בייגל|דונאטס|סופגניות|סופגנייה|אוזני המן|מצות|מצה|בסיס פיצה|בצק פיצה|טורטיות|טורטייה|לאפות|לאפה|גבטה|פרעצל|שטרודל|רוגלך|רוגעלך|מאפין|בראוניז|פוקצה|פוקאצה|לחוח|לחמנית|קראנץ|עוגת שמרים|שמרים טריים"],
+["בשר ודגים","חזה עוף|שוקי עוף|ירכי עוף|עוף שלם|עוף|שוקיים|כנפיים|פרגיות|פרגית|בשר טחון|בשר בקר|בשר כבש|בשר|טחון|קציצות|המבורגר|נקניקיות|נקניקייה|נקניק|סלמי|פסטרמה|שניצל|סטייק|אנטריקוט|סינטה|צלעות|כבש|טלה|חזה הודו|הודו|שווארמה|קבב|מרגז|צוריסו|בייקון|טונה טרייה|סרדינים טריים|פילה דג|דג בס|דגים|דג|סלמון|אמנון|מושט|דניס|לברק|קרפיון|נסיכת הנילוס|שרימפס|קלמרי|מולים|הרינג|מקרל|בורי|לוקוס|ברמונדי|שפמנון|כבד עוף|לבבות|קורקבנים|גרונות|אסאדו|בריסקט|שפונדרה|אוסובוקו|פילה בקר|פילה"],
+["ניקיון ובית","אבקת כביסה|ג'ל כביסה|קפסולות כביסה|נוזל כביסה|מרכך כביסה|מרכך שיער|נייר טואלט|נייר סופג|מגבות נייר|שקיות אשפה|נייר כסף|ניילון נצמד|נייר אפייה|תבניות אלומיניום|צלחות חד פעמיות|כוסות חד פעמיות|סכום חד פעמי|חד פעמי|משחת שיניים|מברשת שיניים|מי פה|חוט דנטלי|סבון כלים|סבון גוף|סבון ידיים|נוזל כלים|טבליות מדיח|מלח מדיח|מסיר שומנים|מסיר אבנית|מסיר כתמים|מטהר אוויר|נוזל רצפה|מנקה אסלה|מברשת אסלה|מנקה חלונות|חומר ניקוי|אקונומיקה|מגבונים|מטליות|מפיות|קיסמים|גפרורים|מצית|נרות|סוללות|סוללה|נורות|נורה|דבק|מסקינטייפ|סרט הדבקה|מספריים|ספוגים|ספוג|מטאטא|מגב|דלי|יעה|כפפות|מסכות|פלסטרים|פלסטר|תחבושות|טמפונים|חיתולים|מגבוני תינוקות|דאודורנט|בושם|קרם גוף|קרם ידיים|קרם פנים|קרם הגנה|מסנן קרינה|קרם לחות|ג'ל רחצה|שמפו|סבון|מרכך|שקיות|שקית|תרסיס|קוטל חרקים|דוחה יתושים|שפתון|איפור|מסיר לק|לק|צמר גפן|מקלוני אוזניים|טישו|טישיו|ממחטות|תחבושת היגיינית|תחתוניות|סכיני גילוח|סכין גילוח|קצף גילוח|ג'ל גילוח|מכונת גילוח|אבקת הלבנה|פוליש|מלכודת עכברים"],
+["מזווה","עגבניות מרוסקות|רסק עגבניות|חמאת בוטנים|ממרח שוקולד|שמן זית|שמן קנולה|שמן חמניות|שמן קוקוס|שמן שומשום|חלב קוקוס|קרם קוקוס|רוטב סויה|רוטב צילי|צילי מתוק|תירס משומר|מלפפונים חמוצים|מלפפון חמוץ|זיתים כבושים|זיתים שחורים|זיתים ירוקים|אבקת אפייה|אבקת שוקו|אבקת סוכר|אבקת מרק|שיבולת שועל|דגני בוקר|חומוס יבש|שעועית יבשה|פירות יבשים|משמש מיובש|אורז בסמטי|אורז יסמין|אורז מלא|אורז|פסטה|ספגטי|מקרוני|אטריות|נודלס|קוסקוס|בורגול|קינואה|עדשים|חיטה|קמח תופח|קמח מלא|קמח|סוכר חום|סוכר|מלח|פלפל שחור|תבלינים|תבלין|פפריקה|כמון|כורכום|קינמון|אגוז מוסקט|הל|ציפורן|זעתר|סומק|בהרט|חוואיג|שמן|חומץ|רטבים|רוטב|קטשופ|מיונז|חרדל|טחינה גולמית|טחינה|ריבה|דבש|סילאן|מייפל|שוקולד|ממתקים|ממתק|סוכריות|חטיפים|חטיף|במבה|ביסלי|ציפס|פופקורן|אגוזים|שקדים|בוטנים|קשיו|פיסטוק|גרעינים|צימוקים|תמרים|קפה|שקיות תה|תה ירוק|תה שחור|תה|קקאו|וניל|שמרים|סודה לשתייה|קורנפלור|שימורים|טונה|סרדינים|חמוצים|זיתים|סויה|טריאקי|ברביקיו|פסטו|ממרח|נוטלה|חלבה|ביסקוויטים|ופלים|ופל|קרקרים|קרקר|גרנולה|קורנפלקס|מוזלי|דייסה|סולת|פתיתים|ממתיק|סטיביה|חומוס|מטבוחה|צלפים|רסק תפוחים|ערמונים|פריכיות|לחמית|קרוטונים|פנקו|ציפוי שניצל|קוביות מרק|לבבות דקל|אננס משומר|חלב מרוכז"],
+["ירקות ופירות","תפוחי אדמה|תפוח אדמה|עגבניות שרי|עגבניות|עגבנייה|עגבניה|מלפפונים|מלפפון|בצל ירוק|בצל|שום|גזרים|גזר|חסה|כרובית|כרוב|ברוקולי|פלפלים|פלפל חריף|פלפל אדום|פלפל|חצילים|חציל|קישואים|קישוא|דלעת|דלורית|בטטות|בטטה|סלק|צנונית|צנון|קולורבי|שומר|סלרי|פטרוזיליה|כוסברה|שמיר|נענע|בזיליקום|רוזמרין|טימין|עירית|תרד|מנגולד|קייל|אספרגוס|ארטישוק|שעועית ירוקה|אפונה|תירס|פטריות|פטרייה|אבוקדו|לימונים|לימון|תפוזים|תפוז|קלמנטינה|קלמנטינות|מנדרינה|אשכולית|פומלה|תפוחים|תפוח|אגסים|אגס|בננות|בננה|ענבים|אבטיח|מלון|אפרסק|נקטרינה|שזיפים|שזיף|משמש|דובדבנים|דובדבן|תותים|תות|אוכמניות|אוכמנייה|פטל|מנגו|אננס|קיווי|רימונים|רימון|אפרסמון|קרמבולה|פפאיה|פסיפלורה|ליצי|תאנים|תאנה|חבוש|שסק|סברס|גויאבה|ירקות|פירות|עשבי תיבול|גינגר|זנגביל|במיה|נבטים|צילי|שרי|לוף|מלוחיה|עלי גפן|פרי|ירק"]
+];
+function normCatText(s){
+  return String(s||"").toLowerCase().replace(/["'״׳`]/g,"").replace(/[^\u0590-\u05FFa-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+}
+function catVariants(s){
+  const base = normCatText(s);
+  if(!base) return [];
+  const stripN = (t,n) => { let x=t; for(let i=0;i<n && x.length>3 && "והלבמש".includes(x[0]);i++) x=x.slice(1); return x; };
+  const sing = t => t.length>4 && t.endsWith("ים") ? t.slice(0,-2) : (t.length>4 && t.endsWith("ות") ? t.slice(0,-2)+"ה" : t);
+  const toks = base.split(" ");
+  const forms = [base];
+  for (const n of [1,2]) { forms.push(toks.map(t=>stripN(t,n)).join(" ")); forms.push(toks.map(t=>sing(stripN(t,n))).join(" ")); }
+  forms.push(toks.map(sing).join(" "));
+  return [...new Set(forms)].map(f=>" "+f+" ");
+}
+function detectCategory(name, memory){
+  const forms = catVariants(name);
+  if(!forms.length) return null;
+  // family's own learned choices first (exact or partial, longest wins)
+  let bestMem = null;
+  for(const m of Object.values(memory||{})){
+    if(!m?.name || !m?.category) continue;
+    const mn = normCatText(m.name); if(mn.length<2) continue;
+    const hit = forms.some(f=>f.includes(" "+mn)) || (" "+mn+" ").includes(" "+normCatText(name));
+    if(hit && (!bestMem || mn.length>bestMem.len)) bestMem = {cat:m.category, len:mn.length};
+  }
+  if(bestMem) return bestMem.cat;
+  let best = null;
+  CAT_KEYWORDS.forEach(([cat, words], prio)=>{
+    for(const w of words.split("|")){
+      const kw = normCatText(w); if(!kw) continue;
+      if(forms.some(f=>f.includes(" "+kw))){
+        const score = kw.length*100 - prio;
+        if(!best || score>best.score) best = {cat, score};
+      }
+    }
+  });
+  return best ? best.cat : null;
+}
+// CAT_DETECT_END
 
 // RECEIPT_PARSER_START
 function parseReceiptText(text) {
@@ -371,6 +426,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   const presenceRef = ref(db, `lists/${room}/presence`);
   const receiptsRef = ref(db, `lists/${room}/receipts`);
   const listsMetaRef = ref(db, `lists/${room}/listsMeta`);
+  const catMemoryRef = ref(db, `lists/${room}/catMemory`);
   const DEFAULT_LIST = "super";
 
   let myName = localStorage.getItem("shopping_name") || "";
@@ -387,6 +443,8 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   let listsMeta = null;
   let currentList = localStorage.getItem("shopping_list") || DEFAULT_LIST;
   let knownItemIds = null;
+  let catMemory = {};
+  let catManual = false;
   let wakeLock = null;
 
   const catSelect = $("itemCat");
@@ -421,6 +479,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   onValue(historyRef, snap => { history = snap.val() || {}; render(); });
   onValue(presenceRef, snap => { presence = snap.val() || {}; render(); });
   onValue(receiptsRef, snap => { receipts = snap.val() || {}; render(); });
+  onValue(catMemoryRef, snap => { catMemory = snap.val() || {}; });
   setInterval(() => { if (view === "list" && document.activeElement?.id !== "searchBox") render(); }, 60000); // refresh "בסופר לפני X דק׳" + expiry
 
   function ensureName(cb) {
@@ -433,12 +492,21 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     setTimeout(() => $("nameInput")?.focus(), 50);
   }
 
+  function rememberCategory(name, category) {
+    if (!name || !category) return;
+    set(ref(db, `lists/${room}/catMemory/${histKey(name)}`), { name, category, at: Date.now() });
+  }
   function addItem(name, opts = {}) {
-    ensureName(() => push(itemsRef, {
-      name, qty: opts.qty || "", category: opts.category || "אחר",
+    const category = (opts.category && opts.category !== "אחר") ? opts.category
+      : (opts.manualCategory ? (opts.category || "אחר") : (detectCategory(name, catMemory) || opts.category || "אחר"));
+    ensureName(() => {
+      rememberCategory(name, category);
+      push(itemsRef, {
+      name, qty: opts.qty || "", category,
       note: opts.note || "", price: opts.price || null, urgent: !!opts.urgent,
       bought: false, addedBy: myName, addedAt: Date.now(), listId: opts.listId || currentList
-    }));
+      });
+    });
   }
 
   const parsePrice = v => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) && n > 0 ? n : null; };
@@ -461,13 +529,26 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     if (!name) return;
     addItem(name, {
       qty: $("itemQty").value.trim(), category: catSelect.value,
-      note: $("itemNote").value.trim(), price: parsePrice($("itemPrice").value), urgent: urgentOn
+      note: $("itemNote").value.trim(), price: parsePrice($("itemPrice").value), urgent: urgentOn,
+      manualCategory: catManual
     });
+    catManual = false;
     $("itemName").value = ""; $("itemQty").value = ""; $("itemNote").value = ""; $("itemPrice").value = "";
     if (urgentOn) $("urgentBtn").click();
     $("itemName").focus();
   };
   $("itemName").addEventListener("keydown", e => { if (e.key === "Enter") $("addBtn").click(); });
+  catSelect.addEventListener("change", () => { catManual = true; });
+  $("itemName").addEventListener("input", () => {
+    const v = $("itemName").value.trim();
+    if (!v) { catManual = false; return; }
+    if (catManual) return;
+    const detected = detectCategory(v, catMemory);
+    if (detected && catSelect.value !== detected) {
+      catSelect.value = detected;
+      catSelect.classList.remove("cat-flash"); void catSelect.offsetWidth; catSelect.classList.add("cat-flash");
+    }
+  });
 
   const histKey = name => name.trim().toLowerCase().replace(/[.#$\[\]\/]/g, "_");
   function recordHistory(i) {
@@ -841,12 +922,23 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
       <label class="checkrow"><input type="checkbox" id="editUrgent" ${i.urgent ? "checked" : ""}> 🔥 דחוף</label>`,
       () => {
         const name = $("editName").value.trim(); if (!name) return false;
+        rememberCategory(name, $("editCat").value);
         update(ref(db, `lists/${room}/items/${id}`), {
           name, qty: $("editQty").value.trim(), category: $("editCat").value,
           note: $("editNote").value.trim(), price: parsePrice($("editPrice").value),
           urgent: $("editUrgent").checked
         });
       });
+    let editCatManual = false;
+    $("editCat").addEventListener("change", () => { editCatManual = true; });
+    $("editName").addEventListener("input", () => {
+      if (editCatManual) return;
+      const detected = detectCategory($("editName").value.trim(), catMemory);
+      if (detected && $("editCat").value !== detected) {
+        $("editCat").value = detected;
+        $("editCat").classList.remove("cat-flash"); void $("editCat").offsetWidth; $("editCat").classList.add("cat-flash");
+      }
+    });
     $("editQtyPlus").onclick = () => stepQty($("editQty"), 1);
     $("editQtyMinus").onclick = () => stepQty($("editQty"), -1);
   }
