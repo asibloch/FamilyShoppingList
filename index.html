@@ -251,5 +251,6 @@ function start() {
   $("sheetSave").onclick = () => { if (sheetSaveFn && sheetSaveFn() !== false) $("overlay").style.display = "none"; };
 }
 </script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
 </body>
 </html>
