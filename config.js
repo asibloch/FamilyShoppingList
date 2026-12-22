@@ -8,4 +8,4 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "584315429027",
   appId: "1:584315429027:web:a7eeb03b341f9fa7ec5f16"
 };
-window.DEFAULT_ROOM = "yk83VkmaAbvp";
+// Rooms: each family has its own code in the link (?r=CODE); no default room.

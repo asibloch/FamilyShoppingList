@@ -18,7 +18,7 @@
   :root{--bg:#f4f7f6;--card:#fff;--text:#17352a;--muted:#7a9489;--cat:#5b7a6e;--border:#cfe6dc;--soft:#eef5f2;--input:#fbfdfc;--green:#2bc48a;--green-dark:#1a7f5a;--urgent-bg:#fff1f0;--urgent-border:#e05252;--shadow:0 1px 3px rgba(0,0,0,.06)}
   html[data-theme="dark"]{--bg:#101613;--card:#1c2420;--text:#e8f2ec;--muted:#9db8ab;--cat:#a8c8b8;--border:#33463c;--soft:#26332c;--input:#161e1a;--green:#2bc48a;--green-dark:#7fe3bb;--urgent-bg:#3a1f22;--urgent-border:#e05252;--shadow:0 1px 3px rgba(0,0,0,.4)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:150px}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:100px}
   header{background:var(--green);color:#fff;padding:10px 14px 8px;position:sticky;top:0;z-index:5}
   header .titlerow{display:flex;align-items:center;justify-content:space-between;gap:10px}
   header h1{margin:0;font-size:clamp(16px,5.2vw,21px);white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:6px;min-width:0}
@@ -54,11 +54,22 @@
   .chips{display:flex;gap:7px;overflow-x:auto;padding:3px 2px 8px;scrollbar-width:none;-webkit-mask-image:linear-gradient(to left,transparent,#000 28px);mask-image:linear-gradient(to left,transparent,#000 28px)}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:0 0 auto;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:99px;padding:7px 13px;font-size:15px;cursor:pointer}
-  .addbar{position:fixed;bottom:0;right:0;left:0;background:var(--card);border-top:1px solid var(--border);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
-  .addbar .row{max-width:560px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap}
-  .addbar input,.addbar select{border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;background:var(--input);color:var(--text)}
-  #itemName{flex:1;min-width:0}
-  #addBtn{background:var(--green);color:#fff;border:none;border-radius:12px;padding:0 20px;font-size:17px;font-weight:700;cursor:pointer}
+  #fab{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:20px;width:66px;height:66px;border-radius:50%;border:none;background:var(--green);color:#fff;font-size:38px;line-height:1;font-weight:400;cursor:pointer;z-index:7;box-shadow:0 6px 20px rgba(0,0,0,.28);display:none;align-items:center;justify-content:center}
+  #fab:active{transform:scale(.94)}
+  #addOverlay{z-index:8}
+  .addsheet .row{display:flex;gap:8px;flex-wrap:wrap}
+  .addsheet input,.addsheet select{border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;background:var(--input);color:var(--text)}
+  #itemName{flex:1 1 100%;min-width:0;font-size:18px;padding:14px}
+  #addBtn{flex:1;background:var(--green);color:#fff;border:none;border-radius:12px;padding:14px;font-size:18px;font-weight:700;cursor:pointer;min-height:54px}
+  #addCancel{flex:0 0 96px;background:var(--soft);color:var(--text);border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
+  .landing{background:var(--card);border-radius:18px;padding:22px 18px;box-shadow:var(--shadow);line-height:1.6}
+  .landing h2{margin:0 0 6px;font-size:22px}
+  .landing p{color:var(--cat);margin:6px 0}
+  .landing input{width:100%;border:1px solid var(--border);border-radius:12px;padding:13px;font-size:17px;background:var(--input);color:var(--text);margin:4px 0 8px}
+  .landing label{font-size:13px;color:var(--cat)}
+  .landing pre{direction:ltr;text-align:left;background:var(--soft);border-radius:12px;padding:12px;font-size:13px;overflow-x:auto}
+  .linkbox{direction:ltr;text-align:left;word-break:break-all;background:var(--soft);border:1px dashed var(--border);border-radius:12px;padding:12px;font-size:15px;margin:10px 0}
+  .drawerroom{font-size:14px;color:var(--muted);margin:0 4px 10px}
   .stepper{display:flex;align-items:stretch;gap:0}
   .stepper button{width:44px;border:1px solid var(--border);background:var(--soft);color:var(--text);font-size:20px;font-weight:700;cursor:pointer}
   .stepper button:first-child{border-radius:0 12px 12px 0}
@@ -69,12 +80,12 @@
   .cat-flash{animation:catFlash .7s ease-out}
   .togglebtn{border:1px solid var(--border);background:var(--soft);color:var(--text);border-radius:12px;padding:0 12px;font-size:15px;font-weight:700;cursor:pointer;min-height:48px}
   .togglebtn.on{background:var(--urgent-bg);border-color:var(--urgent-border);color:var(--urgent-border)}
-  .morerow{display:none;max-width:560px;margin:8px auto 0;gap:8px}
+  .morerow{display:none;margin-top:8px;gap:8px}
   .morerow.open{display:flex}
   #itemNote{flex:1;min-width:0}
   #itemPrice{width:110px}
   .clearbtn{display:block;margin:18px auto 0;background:none;border:1px solid var(--border);color:var(--cat);border-radius:99px;padding:9px 18px;font-size:14px;cursor:pointer}
-  .toast{position:fixed;bottom:140px;right:50%;transform:translateX(50%);background:#17352a;color:#fff;border-radius:99px;padding:10px 18px;font-size:14px;display:none;z-index:9;align-items:center;gap:14px;white-space:nowrap}
+  .toast{position:fixed;bottom:104px;right:50%;transform:translateX(50%);background:#17352a;color:#fff;border-radius:99px;padding:10px 18px;font-size:14px;display:none;z-index:9;align-items:center;gap:14px;white-space:nowrap}
   .toast button{background:none;border:none;color:#7fe3bb;font-weight:700;font-size:14px;cursor:pointer}
   .overlay{position:fixed;inset:0;background:rgba(10,30,22,.5);display:none;align-items:flex-end;z-index:10}
   .sheet{background:var(--card);color:var(--text);width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
@@ -182,7 +193,7 @@
   .mitem .qtybadge b{font-size:30px}
   .mitem .qtybadge span{font-size:17px}
   @media (max-width:600px){
-    body{padding-bottom:148px}
+    body{padding-bottom:100px}
     main{padding:9px 10px}
     .cat{font-size:14px;margin:14px 4px 6px}
     .item{padding:13px 12px;border-radius:14px;gap:12px}
@@ -191,10 +202,8 @@
     .meta{font-size:13px}
     .check{width:36px;height:36px;font-size:19px}
     .iconbtn{width:40px;height:40px;font-size:17px}
-    .addbar{padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
-    .addbar .row{gap:7px}
-    #itemName{flex:1 1 calc(100% - 104px);font-size:17px;padding:12px}
-    #addBtn{flex:0 0 92px;font-size:17px;min-height:48px;padding:0 8px}
+    .addsheet .row{gap:7px}
+    #itemName{font-size:18px;padding:13px}
     .stepper button{width:40px;min-height:46px}
     .stepper input{width:50px;font-size:16px;padding:10px 4px}
     #itemCat{flex:1 1 0;font-size:15px;padding:11px 8px}
@@ -202,7 +211,7 @@
     #itemNote{font-size:16px;padding:11px}
     #itemPrice{font-size:16px;padding:11px;width:96px}
     .clearbtn{font-size:15px;padding:10px 20px}
-    .toast{bottom:150px;font-size:15px}
+    .toast{bottom:104px;font-size:15px}
   }
 </style>
 </head>
@@ -219,38 +228,48 @@
 <div class="offline" id="offlineBanner">אין חיבור לאינטרנט — השינויים יסונכרנו כשיחזור</div>
 <div id="drawerWrap"><div id="drawer">
   <h2>☰ פעולות</h2>
+  <div class="drawerroom" id="menuRoomName"></div>
   <button class="menubtn" id="menuShop">🛒 אני הולך לקנות</button>
   <button class="menubtn" id="menuMarket">🏪 מצב סופר</button>
   <button class="menubtn" id="menuBarcode">📷 סריקת ברקוד</button>
   <button class="menubtn" id="menuFridge">📸 צלם רשימה מהמקרר</button>
   <button class="menubtn" id="menuVoice">🎤 הוספה בקול</button>
   <button class="menubtn" id="menuWaImport">💬 ייבוא מוואטסאפ</button>
-  <button class="menubtn" id="menuWa">💬 שיתוף בוואטסאפ</button>
+  <button class="menubtn" id="menuWa">💬 שלח את הרשימה בוואטסאפ</button>
+  <button class="menubtn" id="menuShareLink">🔗 שתף את הקישור לרשימה</button>
+  <button class="menubtn" id="menuNewFamily">👨‍👩‍👧 צור רשימה למשפחה אחרת</button>
+  <button class="menubtn" id="menuJoin">🔑 הצטרף לרשימה קיימת</button>
   <button class="menubtn" id="menuNotify">🔔 הפעל התראות</button>
   <button class="menubtn" id="menuClose">✕ סגירה</button>
 </div></div>
 <main id="main"></main>
 
-<div class="addbar" id="addbar" style="display:none">
-  <div class="row">
-    <input id="itemName" placeholder="מה צריך לקנות?" autocomplete="off">
-    <button id="addBtn">הוספה</button>
-    <div class="stepper">
-      <button type="button" id="qtyMinus" aria-label="הפחת כמות">−</button>
-      <input id="itemQty" placeholder="כמות" autocomplete="off" inputmode="text">
-      <button type="button" id="qtyPlus" aria-label="הוסף כמות">+</button>
+<button id="fab" aria-label="הוספת פריט">➕</button>
+<div class="overlay" id="addOverlay">
+  <div class="sheet addsheet">
+    <h2>➕ מה צריך לקנות?</h2>
+    <div class="row">
+      <input id="itemName" placeholder="למשל: חלב, או שלוש חבילות ביצים" autocomplete="off">
+      <div class="stepper">
+        <button type="button" id="qtyMinus" aria-label="הפחת כמות">−</button>
+        <input id="itemQty" placeholder="כמות" autocomplete="off" inputmode="text">
+        <button type="button" id="qtyPlus" aria-label="הוסף כמות">+</button>
+      </div>
+      <select id="itemCat"></select>
+      <button type="button" class="togglebtn" id="micBtn" aria-label="הוספה בקול" title="הוספה בקול">🎤</button>
+      <button type="button" class="togglebtn" id="urgentBtn" aria-pressed="false" aria-label="דחוף" title="דחוף">🔥</button>
+      <button type="button" class="togglebtn" id="moreBtn" aria-expanded="false">עוד ▾</button>
     </div>
-    <select id="itemCat"></select>
-    <button type="button" class="togglebtn" id="micBtn" aria-label="הוספה בקול" title="הוספה בקול">🎤</button>
-    <button type="button" class="togglebtn" id="urgentBtn" aria-pressed="false" aria-label="דחוף" title="דחוף">🔥</button>
-    <button type="button" class="togglebtn" id="moreBtn" aria-expanded="false">עוד ▾</button>
-  </div>
-  <div class="morerow" id="moreRow">
-    <input id="itemNote" placeholder="הערה (למשל: רק של תנובה)" autocomplete="off">
-    <input id="itemPrice" placeholder="מחיר ₪" autocomplete="off" inputmode="decimal">
+    <div class="morerow" id="moreRow">
+      <input id="itemNote" placeholder="הערה (למשל: רק של תנובה)" autocomplete="off">
+      <input id="itemPrice" placeholder="מחיר ₪" autocomplete="off" inputmode="decimal">
+    </div>
+    <div class="actions">
+      <button id="addCancel">ביטול</button>
+      <button id="addBtn">הוספה לרשימה</button>
+    </div>
   </div>
 </div>
-
 
 <div id="marketMode">
   <div class="mhead"><h2 id="marketTitle">🏪 מצב סופר</h2><div class="sub" id="marketSub"></div><div class="bar"><div id="marketProgress"></div></div></div>
@@ -280,7 +299,7 @@
   </div>
 </div>
 
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script>window.__bootTimer=setTimeout(function(){var el=document.getElementById('statusLine');if(el&&!window.__booted){el.innerHTML='הטעינה נתקעה. <button onclick="location.reload(true)" style="font:inherit;color:#fff;font-weight:700;background:none;border:none;text-decoration:underline">נסו לרענן</button> או פתחו את הקישור ב־Chrome'}},8000)</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -683,10 +702,157 @@ function addedDateLabel(ts) {
   return d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric" });
 }
 
+
+// ROOM_LOGIC_START
+const ROOM_RE = /^[A-Za-z0-9_-]{8,64}$/;
+function genRoomCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+  const buf = new Uint8Array(16);
+  crypto.getRandomValues(buf);
+  return [...buf].map(b => alphabet[b % alphabet.length]).join("");
+}
+function parseRoomInput(input) {
+  const t = String(input || "").trim();
+  if (!t) return null;
+  const m = t.match(/[?&]r=([A-Za-z0-9_-]+)/);
+  if (m) return (m[1] !== "new" && ROOM_RE.test(m[1])) ? m[1] : null;
+  if (ROOM_RE.test(t) && t !== "new") return t;
+  return null;
+}
+function resolveRoom(search, saved) {
+  const param = new URLSearchParams(search || "").get("r");
+  if (param === "new") return { mode: "landing", forceNew: true };
+  if (param && ROOM_RE.test(param)) return { mode: "room", room: param, from: "param" };
+  if (saved && ROOM_RE.test(saved)) return { mode: "room", room: saved, from: "saved" };
+  return { mode: "landing", forceNew: false };
+}
+function roomLink(code, href) {
+  const u = new URL(href);
+  u.search = "?r=" + code;
+  u.hash = "";
+  return u.toString();
+}
+const FIREBASE_RULES_JSON = JSON.stringify({ rules: { lists: { "$room": { ".read": "$room.length >= 12", ".write": "$room.length >= 12" } } } }, null, 2);
+// ROOM_LOGIC_END
+
+
+function showShareSheet(code, title) {
+  const link = roomLink(code, location.href);
+  const waText = `הצטרפו לרשימת הקניות המשפחתית שלנו 🛒\n${link}`;
+  const ov = document.getElementById("overlay");
+  document.getElementById("sheetTitle").textContent = "🔗 שיתוף הרשימה";
+  document.getElementById("sheetBody").innerHTML = `
+    <p style="margin:0 0 6px;line-height:1.6">שלחו את הקישור לבני המשפחה. <b>מי שיש לו את הקישור יכול לראות ולערוך את הרשימה</b> — שלחו אותו רק למי שצריך.</p>
+    <div class="linkbox">${link}</div>
+    <button type="button" class="bigbtn" id="shareCopy">📋 העתקת הקישור</button>
+    <button type="button" class="bigbtn alt" id="shareWa">💬 שליחה בוואטסאפ</button>
+    ${navigator.share ? `<button type="button" class="bigbtn alt" id="shareNative">📤 שיתוף…</button>` : ""}`;
+  document.getElementById("sheetCancel").textContent = "סגירה";
+  document.getElementById("sheetSave").style.display = "none";
+  ov.style.display = "flex";
+  const done = () => { ov.style.display = "none"; document.getElementById("sheetSave").style.display = ""; document.getElementById("sheetCancel").textContent = "ביטול"; };
+  document.getElementById("sheetCancel").onclick = done;
+  ov.onclick = e => { if (e.target === ov) done(); };
+  document.getElementById("shareCopy").onclick = async () => {
+    try { await navigator.clipboard.writeText(link); document.getElementById("shareCopy").textContent = "✓ הקישור הועתק"; }
+    catch { prompt("העתיקו את הקישור:", link); }
+  };
+  document.getElementById("shareWa").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(waText), "_blank");
+  const sn = document.getElementById("shareNative");
+  if (sn) sn.onclick = () => navigator.share({ title: title || "רשימת קניות משפחתית", text: waText, url: link }).catch(() => {});
+}
+
+function renderLanding(db, forceNew) {
+  window.__booted = true; clearTimeout(window.__bootTimer);
+  document.querySelector(".tabs").style.display = "none";
+  document.getElementById("menuBtn").style.display = "none";
+  document.getElementById("statusLine").textContent = "רשימת קניות משותפת למשפחה — בזמן אמת";
+  document.getElementById("progress").style.width = "0";
+  document.body.style.paddingBottom = "30px";
+  const savedRoom = localStorage.getItem("shopping_room");
+  let pendingCode = null;
+  document.getElementById("main").innerHTML = `<div class="landing">
+    <h2>🛒 צור רשימה למשפחה שלך</h2>
+    <p>רשימת קניות אחת שכל המשפחה רואה ומעדכנת מהטלפון, בזמן אמת. בלי הרשמה ובלי סיסמה — רק קישור ששולחים למשפחה.</p>
+    <label>שם הרשימה / המשפחה</label>
+    <input id="landFamily" maxlength="40" placeholder="למשל: הקניות של משפחת כהן">
+    <label>השם שלך</label>
+    <input id="landName" maxlength="30" placeholder="למשל: נויה" value="${(localStorage.getItem("shopping_name") || "").replace(/"/g, "&quot;")}">
+    <button class="bigbtn" id="landCreate">✨ צור את הרשימה שלי</button>
+    <div id="landMsg"></div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:18px 0">
+    <h2 style="font-size:19px">🔑 כבר יש לכם רשימה?</h2>
+    <p>הדביקו את הקישור או הקוד שקיבלתם מבן משפחה:</p>
+    <input id="landJoin" placeholder="https://…?r=… או הקוד עצמו" style="direction:ltr;text-align:left">
+    <button class="bigbtn alt" id="landJoinBtn">הצטרף לרשימה</button>
+    ${savedRoom && ROOM_RE.test(savedRoom) ? `<button class="bigbtn alt" id="landBack">↩ חזרה לרשימה שלי</button>` : ""}
+  </div>`;
+  const msg = html => { document.getElementById("landMsg").innerHTML = html; };
+  const back = document.getElementById("landBack");
+  if (back) back.onclick = () => { location.search = "?r=" + savedRoom; };
+  document.getElementById("landJoinBtn").onclick = () => {
+    const code = parseRoomInput(document.getElementById("landJoin").value);
+    if (!code) { alert("לא זיהיתי קישור או קוד תקין. בדקו שהדבקתם את הקישור המלא."); return; }
+    localStorage.setItem("shopping_room", code);
+    location.search = "?r=" + code;
+  };
+  document.getElementById("landCreate").onclick = async () => {
+    const family = document.getElementById("landFamily").value.trim();
+    const name = document.getElementById("landName").value.trim();
+    if (!family) { alert("כתבו שם לרשימה, למשל: הקניות של משפחת כהן"); return; }
+    if (!name) { alert("כתבו את השם שלכם"); return; }
+    const btn = document.getElementById("landCreate");
+    btn.disabled = true; btn.textContent = "יוצר את הרשימה…";
+    pendingCode = pendingCode || genRoomCode();
+    try {
+      await set(ref(db, `lists/${pendingCode}/settings`), { title: family, createdAt: Date.now(), createdBy: name });
+      await set(ref(db, `lists/${pendingCode}/listsMeta/super`), { name: "סופר", createdAt: Date.now() });
+    } catch (err) {
+      console.error(err);
+      btn.disabled = false; btn.textContent = "✨ נסה שוב";
+      const denied = /permission|denied/i.test(String(err?.message || err));
+      msg(`<div class="warn">${denied
+        ? `עוד רגע — כדי שמשפחות חדשות יוכלו לפתוח רשימה, בעל האפליקציה צריך לעדכן פעם אחת את כללי מסד הנתונים ב־Firebase. אחרי העדכון לחצו ״נסה שוב״.`
+        : `משהו השתבש ביצירת הרשימה. בדקו את החיבור לאינטרנט ונסו שוב.`}
+        ${denied ? `<p>הכללים שצריך להדביק ב־<a href="https://console.firebase.google.com/project/family-shopping-e28e2/database/family-shopping-e28e2-default-rtdb/rules" target="_blank" rel="noopener">Firebase Console ← Realtime Database ← Rules</a> ואז Publish:</p>
+        <pre>${FIREBASE_RULES_JSON}</pre>
+        <button type="button" class="bigbtn alt" id="landCopyRules">📋 העתקת הכללים</button>` : ""}
+      </div>`);
+      const cr = document.getElementById("landCopyRules");
+      if (cr) cr.onclick = async () => { try { await navigator.clipboard.writeText(FIREBASE_RULES_JSON); cr.textContent = "✓ הכללים הועתקו"; } catch { prompt("העתיקו:", FIREBASE_RULES_JSON); } };
+      return;
+    }
+    localStorage.setItem("shopping_room", pendingCode);
+    localStorage.setItem("shopping_name", name);
+    history.replaceState(null, "", location.pathname + "?r=" + pendingCode);
+    const link = roomLink(pendingCode, location.href);
+    document.getElementById("main").innerHTML = `<div class="landing">
+      <h2>🎉 הרשימה שלכם מוכנה!</h2>
+      <p><b>${family.replace(/</g, "&lt;")}</b> נוצרה. זה הקישור של המשפחה שלכם:</p>
+      <div class="linkbox">${link}</div>
+      <p>⚠️ <b>שמרו את הקישור ושלחו אותו רק לבני המשפחה</b> — מי שיש לו את הקישור יכול לראות ולערוך את הרשימה. מומלץ להוסיף את האפליקציה למסך הבית.</p>
+      <button class="bigbtn" id="landShareWa">💬 שלחו למשפחה בוואטסאפ</button>
+      <button class="bigbtn alt" id="landCopy">📋 העתקת הקישור</button>
+      <button class="bigbtn" id="landStart">🛒 התחילו להשתמש ברשימה</button>
+    </div>`;
+    document.getElementById("statusLine").textContent = family;
+    document.getElementById("landShareWa").onclick = () =>
+      window.open("https://wa.me/?text=" + encodeURIComponent(`הצטרפו לרשימת הקניות המשפחתית שלנו 🛒\n${link}`), "_blank");
+    document.getElementById("landCopy").onclick = async e => {
+      try { await navigator.clipboard.writeText(link); e.target.textContent = "✓ הקישור הועתק"; }
+      catch { prompt("העתיקו את הקישור:", link); }
+    };
+    document.getElementById("landStart").onclick = () => location.reload();
+  };
+}
+
 function start() { window.__booted=true; clearTimeout(window.__bootTimer);
-  const room = new URLSearchParams(location.search).get("r") || window.DEFAULT_ROOM || "family";
+  const resolved = resolveRoom(location.search, localStorage.getItem("shopping_room"));
   const app = initializeApp(cfg);
   const db = getDatabase(app);
+  if (resolved.mode === "landing") { renderLanding(db, resolved.forceNew); return; }
+  const room = resolved.room;
+  localStorage.setItem("shopping_room", room); // installed PWA (start_url without ?r) reopens this family's room
   const itemsRef = ref(db, `lists/${room}/items`);
   const historyRef = ref(db, `lists/${room}/history`);
   const presenceRef = ref(db, `lists/${room}/presence`);
@@ -709,7 +875,8 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   let fridgeReview = null;
   let importReviewTitle = "📸 בדיקת הרשימה מהמקרר";
   let listsMeta = null;
-  let currentList = localStorage.getItem("shopping_list") || DEFAULT_LIST;
+  const listKey = "shopping_list_" + room;
+  let currentList = localStorage.getItem(listKey) || localStorage.getItem("shopping_list") || DEFAULT_LIST;
   let knownItemIds = null;
   let catMemory = {};
   let catManual = false;
@@ -717,7 +884,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
 
   const catSelect = $("itemCat");
   catSelect.innerHTML = CATEGORIES.map(c => `<option>${c}</option>`).join("");
-  $("addbar").style.display = "";
+  $("fab").style.display = "flex";
 
   window.addEventListener("online", () => $("offlineBanner").style.display = "none");
   window.addEventListener("offline", () => $("offlineBanner").style.display = "block");
@@ -755,6 +922,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     appTitle = (typeof t === "string" && t.trim()) ? t.trim() : "רשימת קניות משפחתית";
     $("appTitleText").textContent = appTitle;
     document.title = appTitle;
+    const mrn = $("menuRoomName"); if (mrn) mrn.textContent = "הרשימה של: " + appTitle;
   });
   $("appTitle").onclick = () => {
     openSheet("שם הרשימה", `<label>השם שכל המשפחה תראה למעלה</label><input id="titleInput" maxlength="40" value="${esc(appTitle)}" placeholder="למשל: הקניות של משפחת בלוך">`, () => {
@@ -796,6 +964,22 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
 
   const parsePrice = v => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) && n > 0 ? n : null; };
 
+  function showToast(text) {
+    $("toastText").textContent = text;
+    $("toastUndo").style.display = "none";
+    $("toast").style.display = "flex";
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => $("toast").style.display = "none", 3500);
+  }
+  function openAddSheet() {
+    $("addOverlay").style.display = "flex";
+    setTimeout(() => $("itemName").focus(), 60);
+  }
+  function closeAddSheet() { $("addOverlay").style.display = "none"; }
+  $("fab").onclick = () => ensureName(openAddSheet);
+  $("addCancel").onclick = closeAddSheet;
+  $("addOverlay").onclick = e => { if (e.target === $("addOverlay")) closeAddSheet(); };
+
   $("urgentBtn").onclick = () => {
     urgentOn = !urgentOn;
     $("urgentBtn").classList.toggle("on", urgentOn);
@@ -833,7 +1017,8 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
         catManual = false;
         $("itemName").value = ""; $("itemQty").value = "";
         if (urgentOn) $("urgentBtn").click();
-        $("itemName").focus();
+        closeAddSheet();
+        showToast(`נוספו ${rows.length} פריטים לרשימה 🛒`);
         return;
       }
     }
@@ -845,7 +1030,8 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     catManual = false;
     $("itemName").value = ""; $("itemQty").value = ""; $("itemNote").value = ""; $("itemPrice").value = "";
     if (urgentOn) $("urgentBtn").click();
-    $("itemName").focus();
+    closeAddSheet();
+    showToast(`נוסף לרשימה: ${name} 🛒`);
   };
   $("itemName").addEventListener("keydown", e => { if (e.key === "Enter") $("addBtn").click(); });
   $("itemName").addEventListener("change", normalizeAddFields);
@@ -895,7 +1081,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   function render() {
     $("tabList").classList.toggle("active", view === "list" || view.startsWith("fridge") || view.startsWith("wa") || view === "voice");
     $("tabReceipts").classList.toggle("active", view === "receipts" || view === "review" || view === "ocr");
-    $("addbar").style.display = view === "list" ? "" : "none";
+    $("fab").style.display = view === "list" ? "flex" : "none";
     document.body.style.paddingBottom = view === "list" ? "" : "30px";
     if (view === "list") renderList();
     else if (view === "receipts") renderReceipts();
@@ -976,7 +1162,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     openSheet("רשימה חדשה", `<label>שם הרשימה</label><input id="listNameInput" placeholder="למשל: פארם / שוק / חנות חיות">`, () => {
       const name = $("listNameInput").value.trim(); if (!name) return false;
       const r = push(listsMetaRef, { name, createdAt: Date.now() });
-      currentList = r.key; localStorage.setItem("shopping_list", currentList);
+      currentList = r.key; localStorage.setItem(listKey, currentList);
     });
     setTimeout(() => $("listNameInput")?.focus(), 50);
   }
@@ -994,7 +1180,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
         .forEach(([id]) => remove(ref(db, `lists/${room}/items/${id}`)));
       remove(ref(db, `lists/${room}/listsMeta/${currentList}`));
       currentList = ids.find(id => id !== currentList) || DEFAULT_LIST;
-      localStorage.setItem("shopping_list", currentList);
+      localStorage.setItem(listKey, currentList);
       $("overlay").style.display = "none";
     };
   }
@@ -1146,7 +1332,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
         <div class="chips">${due.map(d => `<button class="chip duechip" data-due="${esc(d.key)}" data-duename="${esc(d.name)}">+ ${esc(d.name)} (כל ~${d.avg} ימים)</button>`).join("")}</div>`;
     }
     html += `<div class="chips">${STAPLES.map(s => `<button class="chip" data-staple="${esc(s)}">+ ${esc(s)}</button>`).join("")}</div>`;
-    if (!entries.length) html += `<div class="empty">🛒<br>אין פריטים עדיין</div>`;
+    if (!entries.length) html += `<div class="empty">🛒<br>אין פריטים עדיין<br><span style="font-size:14px">לחצו על ➕ כדי להוסיף את הפריט הראשון</span></div>`;
     else if (q && !openShown.length && !boughtShown.length) html += `<div class="empty">לא נמצא ״${esc(search)}״</div>`;
 
     const urgent = openShown.filter(i => i.urgent).sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
@@ -1183,7 +1369,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
       render();
       const nb = $("searchBox"); nb.focus(); nb.setSelectionRange(pos, pos);
     };
-    document.querySelectorAll("[data-list]").forEach(b => b.onclick = () => { currentList = b.dataset.list; localStorage.setItem("shopping_list", currentList); render(); });
+    document.querySelectorAll("[data-list]").forEach(b => b.onclick = () => { currentList = b.dataset.list; localStorage.setItem(listKey, currentList); render(); });
     $("newListBtn").onclick = newList;
     $("editListBtn").onclick = editList;
     document.querySelectorAll("[data-due]").forEach(b => b.onclick = () => {
@@ -1263,6 +1449,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     lastDeleted = { id, data: items[id] };
     remove(ref(db, `lists/${room}/items/${id}`));
     $("toastText").textContent = `נמחק: ${lastDeleted.data?.name || ""}`;
+    $("toastUndo").style.display = "";
     $("toast").style.display = "flex";
     clearTimeout(deleteItem._t);
     deleteItem._t = setTimeout(() => $("toast").style.display = "none", 6000);
@@ -1288,13 +1475,26 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   $("menuWa").onclick = () => { closeDrawer(); shareWhatsApp(); };
   $("menuWaImport").onclick = () => { closeDrawer(); setView("waimport"); };
   $("menuVoice").onclick = () => { closeDrawer(); setView("voice"); renderVoice(); };
-  $("micBtn").onclick = () => { setView("voice"); renderVoice(); };
+  $("micBtn").onclick = () => { closeAddSheet(); setView("voice"); renderVoice(); };
   $("waFile").onchange = async e => {
     const f = e.target.files[0]; e.target.value = "";
     if (!f) return;
     try { importWaText(await f.text()); } catch { alert("לא הצלחתי לקרוא את הקובץ"); }
   };
   $("menuNotify").onclick = () => { closeDrawer(); toggleNotify(); };
+  $("menuShareLink").onclick = () => { closeDrawer(); showShareSheet(room, appTitle); };
+  $("menuNewFamily").onclick = () => { location.search = "?r=new"; };
+  $("menuJoin").onclick = () => {
+    closeDrawer();
+    openSheet("הצטרפות לרשימה קיימת", `<label>הדביקו את הקישור או הקוד שקיבלתם מהמשפחה</label><input id="joinInput" placeholder="https://…?r=… או הקוד עצמו" style="direction:ltr;text-align:left">`, () => {
+      const code = parseRoomInput($("joinInput").value);
+      if (!code) { alert("לא זיהיתי קישור או קוד תקין. בדקו שהדבקתם את הקישור המלא."); return false; }
+      if (code === room) { alert("זו כבר הרשימה שאתם נמצאים בה 🙂"); return false; }
+      localStorage.setItem("shopping_room", code);
+      location.search = "?r=" + code;
+    });
+    setTimeout(() => $("joinInput")?.focus(), 50);
+  };
   $("tabList").onclick = () => setView("list");
   $("tabReceipts").onclick = () => setView("receipts");
   $("receiptCamera").onchange = e => { if (e.target.files[0]) scanReceipt(e.target.files[0]); e.target.value = ""; };
@@ -1334,7 +1534,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   function renderVoice() {
     view = "voice";
     $("tabList").classList.add("active"); $("tabReceipts").classList.remove("active");
-    $("addbar").style.display = "none"; document.body.style.paddingBottom = "30px";
+    $("fab").style.display = "none"; document.body.style.paddingBottom = "30px";
     $("statusLine").textContent = "הוספה בקול";
     $("progress").style.width = "0";
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1364,6 +1564,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     if (rows.length === 1) {
       const r = rows[0];
       setView("list");
+      openAddSheet();
       $("itemName").value = r.name;
       $("itemQty").value = r.qty || "";
       catManual = false;
