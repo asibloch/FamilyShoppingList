@@ -88,7 +88,8 @@
   </div>
 </div>
 
-<script src="config.js"></script>
+<script src="config.js?v=3"></script>
+<script>window.__bootTimer=setTimeout(function(){var el=document.getElementById('statusLine');if(el&&!window.__booted){el.innerHTML='הטעינה נתקעה. <button onclick="location.reload(true)" style="font:inherit;color:#1a7f5a;font-weight:700;background:none;border:none;text-decoration:underline">נסו לרענן</button> או פתחו את הקישור ב־Chrome'}},8000)</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getDatabase, ref, push, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
@@ -118,7 +119,7 @@ if (configMissing) {
   start();
 }
 
-function start() {
+function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   const room = new URLSearchParams(location.search).get("r") || window.DEFAULT_ROOM || "family";
   const app = initializeApp(cfg);
   const db = getDatabase(app);
