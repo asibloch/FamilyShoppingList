@@ -21,8 +21,10 @@
   body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:150px}
   header{background:var(--green);color:#fff;padding:10px 14px 8px;position:sticky;top:0;z-index:5}
   header .titlerow{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  header h1{margin:0;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .hbtn{background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:99px;width:38px;height:38px;font-size:18px;cursor:pointer;flex:0 0 auto}
+  header h1{margin:0;font-size:clamp(16px,5.2vw,21px);white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:6px;min-width:0}
+  header h1 .t{overflow:hidden;text-overflow:ellipsis}
+  header h1 .edit{font-size:13px;opacity:.85;flex:0 0 auto}
+  .hbtn{background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:99px;width:34px;height:34px;font-size:16px;cursor:pointer;flex:0 0 auto}
   header .sub{font-size:13px;opacity:.92;margin-top:1px}
   .bar{height:5px;background:rgba(255,255,255,.35);border-radius:99px;margin-top:6px;overflow:hidden}
   .bar>div{height:100%;background:#fff;width:0;transition:width .3s}
@@ -207,8 +209,8 @@
 <body>
 <header>
   <div class="titlerow">
-    <h1>🛒 רשימת קניות משפחתית</h1>
-    <span style="display:flex;gap:7px"><button id="receiptBtn" class="hbtn" aria-label="צלם קבלה">🧾</button><button id="themeBtn" class="hbtn" aria-label="מצב לילה">🌙</button><button id="menuBtn" class="hbtn" aria-label="תפריט">☰</button></span>
+    <h1 id="appTitle" title="לחצו לשינוי שם"><span>🛒</span><span class="t" id="appTitleText">רשימת קניות משפחתית</span><span class="edit">✏️</span></h1>
+    <span style="display:flex;gap:7px"><button id="themeBtn" class="hbtn" aria-label="מצב לילה">🌙</button><button id="menuBtn" class="hbtn" aria-label="תפריט">☰</button></span>
   </div>
   <div class="sub" id="statusLine">מתחבר…</div>
   <div class="bar"><div id="progress"></div></div>
@@ -672,6 +674,22 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   onValue(presenceRef, snap => { presence = snap.val() || {}; render(); });
   onValue(receiptsRef, snap => { receipts = snap.val() || {}; render(); });
   onValue(catMemoryRef, snap => { catMemory = snap.val() || {}; });
+  const settingsRef = ref(db, `lists/${room}/settings`);
+  let appTitle = "רשימת קניות משפחתית";
+  onValue(settingsRef, snap => {
+    const t = (snap.val() || {}).title;
+    appTitle = (typeof t === "string" && t.trim()) ? t.trim() : "רשימת קניות משפחתית";
+    $("appTitleText").textContent = appTitle;
+    document.title = appTitle;
+  });
+  $("appTitle").onclick = () => {
+    openSheet("שם הרשימה", `<label>השם שכל המשפחה תראה למעלה</label><input id="titleInput" maxlength="40" value="${esc(appTitle)}" placeholder="למשל: הקניות של משפחת בלוך">`, () => {
+      const v = $("titleInput").value.trim();
+      if (!v) return false;
+      set(ref(db, `lists/${room}/settings/title`), v);
+    });
+    setTimeout(() => { const i=$("titleInput"); i?.focus(); i?.select(); }, 50);
+  };
   setInterval(() => { if (view === "list" && document.activeElement?.id !== "searchBox") render(); }, 60000); // refresh "בסופר לפני X דק׳" + expiry
 
   function ensureName(cb) {
@@ -1175,7 +1193,6 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   $("menuNotify").onclick = () => { closeDrawer(); toggleNotify(); };
   $("tabList").onclick = () => setView("list");
   $("tabReceipts").onclick = () => setView("receipts");
-  $("receiptBtn").onclick = () => { setView("receipts"); $("receiptCamera").click(); };
   $("receiptCamera").onchange = e => { if (e.target.files[0]) scanReceipt(e.target.files[0]); e.target.value = ""; };
   $("receiptGallery").onchange = e => { if (e.target.files[0]) scanReceipt(e.target.files[0]); e.target.value = ""; };
 
