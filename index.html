@@ -37,10 +37,21 @@
   .totals{display:flex;gap:8px;margin:8px 0}
   .totals>div{flex:1;background:var(--card);border-radius:12px;padding:10px 12px;text-align:center;box-shadow:var(--shadow);font-size:14px;color:var(--cat)}
   .totals b{display:block;font-size:19px;color:var(--text)}
-  .cat{font-size:13px;font-weight:700;color:var(--cat);margin:16px 4px 6px}
+  .cat{font-size:13px;font-weight:700;color:var(--cat);margin:16px 4px 6px;display:flex;align-items:center;gap:8px}
+  .catdot{width:15px;height:15px;border-radius:50%;flex:0 0 auto;border:2px solid rgba(255,255,255,.75);box-shadow:0 0 0 1px var(--border);cursor:pointer;padding:0}
+  .catdot.static{cursor:default}
+  .catrow{display:flex;align-items:center;gap:10px;margin-top:9px;border:2px solid var(--catcolor,var(--border));background:color-mix(in srgb,var(--catcolor,var(--border)) 16%,var(--input));border-radius:14px;padding:5px 13px;min-height:54px}
+  .catrow label{font-size:14px;font-weight:700;color:var(--cat);flex:0 0 auto;margin:0}
+  .catrow .catdot{width:17px;height:17px}
+  .catrow select{flex:1 1 auto;min-width:0;width:100%;border:none;background:transparent;font-size:17px;font-weight:700;color:var(--text);padding:9px 2px;cursor:pointer}
+  .swatches{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+  .swatch{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.75);box-shadow:0 0 0 1px var(--border);cursor:pointer;padding:0;flex:0 0 auto}
+  .swatch.sel{box-shadow:0 0 0 3px var(--text)}
+  .catcolorrow{padding:10px 2px;border-bottom:1px solid var(--border)}
+  .catcolorrow .cchead{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px}
   .cat.urgent{color:var(--urgent-border)}
-  .item{background:var(--card);border-radius:14px;padding:12px 14px;margin:6px 0;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
-  .item.urgent{background:var(--urgent-bg);border:2px solid var(--urgent-border)}
+  .item{background:var(--card);border-radius:14px;padding:12px 14px;margin:6px 0;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);border-inline-start:6px solid var(--catcolor,transparent)}
+  .item.urgent{background:var(--urgent-bg);border:2px solid var(--urgent-border);border-inline-start-width:6px}
   .item.bought{opacity:.55}
   .item.bought .name{text-decoration:line-through}
   .check{width:30px;height:30px;border-radius:50%;border:2px solid var(--green);background:var(--card);color:#fff;font-size:17px;flex:0 0 auto;cursor:pointer;line-height:1}
@@ -75,8 +86,7 @@
   .stepper button:first-child{border-radius:0 12px 12px 0}
   .stepper button:last-child{border-radius:12px 0 0 12px}
   .stepper input{width:64px;text-align:center;border-radius:0;border-left:none;border-right:none}
-  #itemCat{flex:1;min-width:0}
-  @keyframes catFlash{0%{box-shadow:0 0 0 3px var(--green);background:rgba(43,196,138,.25)}100%{box-shadow:none}}
+  @keyframes catFlash{0%{box-shadow:0 0 0 4px var(--catcolor,var(--green))}100%{box-shadow:none}}
   .cat-flash{animation:catFlash .7s ease-out}
   .togglebtn{border:1px solid var(--border);background:var(--soft);color:var(--text);border-radius:12px;padding:0 12px;font-size:15px;font-weight:700;cursor:pointer;min-height:48px}
   .togglebtn.on{background:var(--urgent-bg);border-color:var(--urgent-border);color:var(--urgent-border)}
@@ -142,12 +152,14 @@
   .ocrprog{height:14px;background:var(--soft);border-radius:99px;overflow:hidden;margin:16px 0}
   .ocrprog>div{height:100%;background:var(--green);width:0;transition:width .3s}
   .field textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;background:var(--input);color:var(--text);font-family:inherit;min-height:110px}
-  .fridgerow{display:flex;gap:9px;align-items:center;background:var(--card);border-radius:14px;padding:11px;margin:8px 0;box-shadow:var(--shadow)}
+  .fridgerow{display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:14px;padding:11px;margin:8px 0;box-shadow:var(--shadow)}
   .fridgerow.off{opacity:.45}
   .fridgerow input[type=checkbox]{width:27px;height:27px;flex:0 0 auto;accent-color:var(--green)}
-  .fridgerow .fname{flex:1 1 34%;min-width:0}
-  .fridgerow .fqty{flex:0 0 64px}
-  .fridgerow .fcat{flex:1 1 30%;min-width:0}
+  .fridgerow .fname{flex:1 1 40%;min-width:0}
+  .fridgerow .fqty{flex:0 0 68px}
+  .fridgerow .fcatwrap{flex:1 1 100%;order:5;display:flex;align-items:center;gap:9px;border:2px solid var(--catcolor,var(--border));background:color-mix(in srgb,var(--catcolor,var(--border)) 16%,var(--input));border-radius:12px;padding:4px 12px}
+  .fridgerow .fcatwrap label{font-size:13px;font-weight:700;color:var(--cat);flex:0 0 auto}
+  .fridgerow .fcat{flex:1 1 auto;min-width:0;border:none;background:transparent;font-weight:700;font-size:16px;color:var(--text);padding:8px 2px;cursor:pointer}
   .fridgerow input[type=text],.fridgerow select{border:1px solid var(--border);border-radius:10px;padding:11px 9px;font-size:16px;background:var(--input);color:var(--text);width:100%}
   .warn{background:var(--urgent-bg);border:1px solid var(--urgent-border);border-radius:12px;padding:12px;margin:10px 0;font-size:15px}
   .offline{background:#b3261e;color:#fff;text-align:center;font-size:13px;padding:6px;display:none}
@@ -168,7 +180,8 @@
   #marketMode .mhead{background:var(--green);color:#fff;padding:18px 16px}
   #marketMode .mhead h2{margin:0;font-size:26px}
   #marketList{flex:1;overflow-y:auto;padding:14px 12px 30px;max-width:640px;width:100%;margin:0 auto}
-  .mitem{display:flex;align-items:center;gap:16px;background:var(--card);border-radius:18px;padding:22px 18px;margin:10px 0;box-shadow:var(--shadow);cursor:pointer;min-height:84px}
+  .mitem{display:flex;align-items:center;gap:16px;background:var(--card);border-radius:18px;padding:22px 18px;margin:10px 0;box-shadow:var(--shadow);cursor:pointer;min-height:84px;border-inline-start:8px solid var(--catcolor,transparent)}
+  .mitem .mmeta .catdot{display:inline-block;vertical-align:-2px;margin-inline-end:6px}
   .mitem .mcheck{width:52px;height:52px;border-radius:50%;border:3px solid var(--green);flex:0 0 auto}
   .mitem .mname{font-size:26px;font-weight:700}
   .mitem .mmeta{font-size:17px;color:var(--muted)}
@@ -206,7 +219,7 @@
     #itemName{font-size:18px;padding:13px}
     .stepper button{width:40px;min-height:46px}
     .stepper input{width:50px;font-size:16px;padding:10px 4px}
-    #itemCat{flex:1 1 0;font-size:15px;padding:11px 8px}
+    .catrow select{font-size:17px}
     .togglebtn{min-height:46px;font-size:15px;padding:0 11px}
     #itemNote{font-size:16px;padding:11px}
     #itemPrice{font-size:16px;padding:11px;width:96px}
@@ -240,6 +253,7 @@
   <button class="menubtn" id="menuNewFamily">👨‍👩‍👧 צור רשימה למשפחה אחרת</button>
   <button class="menubtn" id="menuJoin">🔑 הצטרף לרשימה קיימת</button>
   <button class="menubtn" id="menuUsers">👥 משתמשים</button>
+  <button class="menubtn" id="menuCatColors">🎨 צבעי קטגוריות</button>
   <button class="menubtn" id="menuNotify">🔔 הפעל התראות</button>
   <button class="menubtn" id="menuClose">✕ סגירה</button>
 </div></div>
@@ -251,12 +265,18 @@
     <h2>➕ מה צריך לקנות?</h2>
     <div class="row">
       <input id="itemName" placeholder="למשל: חלב, או שלוש חבילות ביצים" autocomplete="off">
+    </div>
+    <div class="catrow" id="catRow">
+      <span class="catdot static" id="catDot"></span>
+      <label for="itemCat">קטגוריה</label>
+      <select id="itemCat"></select>
+    </div>
+    <div class="row" style="margin-top:9px">
       <div class="stepper">
         <button type="button" id="qtyMinus" aria-label="הפחת כמות">−</button>
         <input id="itemQty" placeholder="כמות" autocomplete="off" inputmode="text">
         <button type="button" id="qtyPlus" aria-label="הוסף כמות">+</button>
       </div>
-      <select id="itemCat"></select>
       <button type="button" class="togglebtn" id="micBtn" aria-label="הוספה בקול" title="הוספה בקול">🎤</button>
       <button type="button" class="togglebtn" id="urgentBtn" aria-pressed="false" aria-label="דחוף" title="דחוף">🔥</button>
       <button type="button" class="togglebtn" id="moreBtn" aria-expanded="false">עוד ▾</button>
@@ -312,6 +332,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getDatabase, ref, push, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 const CATEGORIES = ["ירקות ופירות","חלב וביצים","לחם ומאפים","בשר ודגים","מזווה","קפואים","שתייה","ניקיון ובית","חיות","אחר"];
+const CAT_COLORS_DEFAULT = {"ירקות ופירות":"#2e9e4f","חלב וביצים":"#f2b705","לחם ומאפים":"#c47a2b","בשר ודגים":"#d64545","מזווה":"#8e6cc8","קפואים":"#3aa7d6","שתייה":"#2f6fd0","ניקיון ובית":"#00a3a3","חיות":"#e56aa0","אחר":"#8a8f98"};
+const CAT_PALETTE = ["#2e9e4f","#7ac74f","#f2b705","#f28c28","#c47a2b","#d64545","#e56aa0","#b052c0","#8e6cc8","#2f6fd0","#3aa7d6","#00a3a3","#5b7a6e","#795548","#455a64","#8a8f98"];
 const STAPLES = ["חלב","ביצים","לחם","גבינה צהובה","עגבניות","מלפפונים","בצל","תפוחי אדמה","אורז","פסטה","קפה","סוכר"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -890,11 +912,26 @@ function start() {
   let currentList = localStorage.getItem(listKey) || localStorage.getItem("shopping_list") || DEFAULT_LIST;
   let knownItemIds = null;
   let catMemory = {};
+  let catColors = {};
   let catManual = false;
+  const catColor = cat => {
+    const v = catColors && catColors[cat];
+    return (typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v)) ? v : (CAT_COLORS_DEFAULT[cat] || CAT_COLORS_DEFAULT["אחר"]);
+  };
+  const catDotHtml = (cat, clickable) => clickable
+    ? `<button type="button" class="catdot" data-catcolor="${esc(cat)}" style="background:${catColor(cat)}" aria-label="צבע הקטגוריה ${esc(cat)}" title="לחצו לשינוי צבע"></button>`
+    : `<span class="catdot static" style="background:${catColor(cat)}"></span>`;
+  function paintCatRow(row, dot, cat, flash) {
+    if (row) row.style.setProperty("--catcolor", catColor(cat));
+    if (dot) dot.style.background = catColor(cat);
+    if (flash && row) { row.classList.remove("cat-flash"); void row.offsetWidth; row.classList.add("cat-flash"); }
+  }
+  const paintCatPill = flash => paintCatRow($("catRow"), $("catDot"), $("itemCat").value || "אחר", flash);
   let wakeLock = null;
 
   const catSelect = $("itemCat");
   catSelect.innerHTML = CATEGORIES.map(c => `<option>${c}</option>`).join("");
+  catSelect.value = "אחר"; paintCatPill();
   $("fab").style.display = "flex";
 
   window.addEventListener("online", () => $("offlineBanner").style.display = "none");
@@ -929,11 +966,15 @@ function start() {
   const settingsRef = ref(db, `lists/${room}/settings`);
   let appTitle = "רשימת קניות משפחתית";
   onValue(settingsRef, snap => {
-    const t = (snap.val() || {}).title;
+    const st = snap.val() || {};
+    const t = st.title;
     appTitle = (typeof t === "string" && t.trim()) ? t.trim() : "רשימת קניות משפחתית";
     $("appTitleText").textContent = appTitle;
     document.title = appTitle;
     const mrn = $("menuRoomName"); if (mrn) mrn.textContent = "הרשימה של: " + appTitle;
+    catColors = (st.catColors && typeof st.catColors === "object") ? st.catColors : {};
+    paintCatPill();
+    if (knownItemIds) { render(); renderMarket(); }
   });
   $("appTitle").onclick = () => {
     openSheet("שם הרשימה", `<label>השם שכל המשפחה תראה למעלה</label><input id="titleInput" maxlength="40" value="${esc(appTitle)}" placeholder="למשל: הקניות של משפחת בלוך">`, () => {
@@ -990,6 +1031,7 @@ function start() {
     const v = $("itemName").value.trim();
     const detected = v ? detectCategory((splitQtyName(v) || {}).name || v, catMemory) : null;
     catSelect.value = detected || "אחר";
+    paintCatPill();
     $("addOverlay").style.display = "flex";
     setTimeout(() => $("itemName").focus(), 60);
   }
@@ -1019,7 +1061,7 @@ function start() {
     if (!r.qty && r.name === $("itemName").value.trim()) return;
     $("itemName").value = r.name;
     $("itemQty").value = r.qty || "";
-    if (!catManual && r.category) catSelect.value = r.category;
+    if (!catManual && r.category) { catSelect.value = r.category; paintCatPill(true); }
     for (const el of [$("itemName"), $("itemQty")]) {
       el.classList.remove("cat-flash"); void el.offsetWidth; el.classList.add("cat-flash");
     }
@@ -1054,7 +1096,7 @@ function start() {
   };
   $("itemName").addEventListener("keydown", e => { if (e.key === "Enter") $("addBtn").click(); });
   $("itemName").addEventListener("change", normalizeAddFields);
-  catSelect.addEventListener("change", () => { catManual = true; });
+  catSelect.addEventListener("change", () => { catManual = true; paintCatPill(); });
   $("itemName").addEventListener("input", () => {
     const v = $("itemName").value.trim();
     if (!v) { catManual = false; return; }
@@ -1063,7 +1105,7 @@ function start() {
     const detected = detectCategory(sp ? sp.name : v, catMemory) || "אחר";
     if (catSelect.value !== detected) {
       catSelect.value = detected;
-      catSelect.classList.remove("cat-flash"); void catSelect.offsetWidth; catSelect.classList.add("cat-flash");
+      paintCatPill(true);
     }
   });
 
@@ -1296,9 +1338,9 @@ function start() {
     $("marketTitle").textContent = `🏪 ${listName(currentList)}`;
     $("marketSub").textContent = open.length ? `נשארו ${open.length} פריטים` : "סיימתם הכול! 🎉";
     $("marketProgress").style.width = entries.length ? `${(entries.length - open.length) / entries.length * 100}%` : "0";
-    $("marketList").innerHTML = open.length ? open.map(i => `<div class="mitem" data-market="${i.id}">
+    $("marketList").innerHTML = open.length ? open.map(i => `<div class="mitem" data-market="${i.id}" style="--catcolor:${catColor(i.category || "אחר")}">
       <div class="mcheck"></div><div><div class="mname">${i.urgent ? "🔥 " : ""}${esc(i.name)}${qtyBadgeHtml(i.qty)}</div>
-      ${i.note ? `<div class="mmeta">${esc(i.note)}</div>` : ""}</div></div>`).join("")
+      <div class="mmeta">${catDotHtml(i.category || "אחר", false)}${esc(i.category || "אחר")}${i.note ? " · " + esc(i.note) : ""}</div></div></div>`).join("")
       : `<div class="empty" style="font-size:22px">🎉<br>הכול בעגלה</div>`;
     document.querySelectorAll("[data-market]").forEach(el => el.onclick = () => {
       const it = items[el.dataset.market];
@@ -1363,7 +1405,7 @@ function start() {
         .forEach(i => (byCat[i.category || "אחר"] ||= []).push(i));
     for (const cat of CATEGORIES) {
       if (!byCat[cat]?.length) continue;
-      html += `<div class="cat">${esc(cat)}</div>` + byCat[cat].map(itemHtml).join("");
+      html += `<div class="cat">${catDotHtml(cat, true)}${esc(cat)}</div>` + byCat[cat].map(itemHtml).join("");
     }
     if (boughtShown.length) {
       html += `<div class="cat">בעגלה ✓</div>` + boughtShown.map(itemHtml).join("");
@@ -1401,6 +1443,7 @@ function start() {
       const h = history[b.dataset.history]; if (!h) return;
       addItem(h.name, { qty: h.qty, category: h.category, note: h.note, price: h.price });
     });
+    document.querySelectorAll("[data-catcolor]").forEach(b => b.onclick = () => showCatColors(b.dataset.catcolor));
     document.querySelectorAll("[data-toggle]").forEach(b => b.onclick = () => {
       const it = items[b.dataset.toggle];
       if (!it.bought) recordHistory(it);
@@ -1414,7 +1457,7 @@ function start() {
 
   function itemHtml(i) {
     const meta = [i.addedBy ? `הוסיף/ה ${i.addedBy}` : "", addedDateLabel(i.addedAt), parsePrice(i.price) ? money(parsePrice(i.price)) : ""].filter(Boolean).join(" · ");
-    return `<div class="item ${i.bought ? "bought" : ""} ${i.urgent && !i.bought ? "urgent" : ""}">
+    return `<div class="item ${i.bought ? "bought" : ""} ${i.urgent && !i.bought ? "urgent" : ""}" style="--catcolor:${catColor(i.category || "אחר")}">
       <button class="check" data-toggle="${i.id}" aria-label="סמן כנקנה">${i.bought ? "✓" : ""}</button>
       <div class="grow">
         <div class="name">${i.urgent && !i.bought ? "🔥 " : ""}${esc(i.name)}${qtyBadgeHtml(i.qty)}</div>
@@ -1436,7 +1479,7 @@ function start() {
         <input id="editQty" value="${esc(i.qty || "")}" placeholder="כמות">
         <button type="button" id="editQtyPlus" aria-label="הוסף כמות">+</button>
       </div>
-      <label>קטגוריה</label><select id="editCat">${CATEGORIES.map(c => `<option ${c === i.category ? "selected" : ""}>${c}</option>`).join("")}</select>
+      <div class="catrow" id="editCatRow"><span class="catdot static" id="editCatDot"></span><label for="editCat">קטגוריה</label><select id="editCat">${CATEGORIES.map(c => `<option ${c === i.category ? "selected" : ""}>${c}</option>`).join("")}</select></div>
       <label>הערה</label><input id="editNote" value="${esc(i.note || "")}" placeholder="למשל: רק של תנובה">
       <label>מחיר משוער (₪)</label><input id="editPrice" value="${i.price ?? ""}" inputmode="decimal" placeholder="למשל: 12.90">
       <label class="checkrow"><input type="checkbox" id="editUrgent" ${i.urgent ? "checked" : ""}> 🔥 דחוף</label>`,
@@ -1452,13 +1495,15 @@ function start() {
         });
       });
     let editCatManual = false;
-    $("editCat").addEventListener("change", () => { editCatManual = true; });
+    const paintEditCat = flash => paintCatRow($("editCatRow"), $("editCatDot"), $("editCat").value || "אחר", flash);
+    paintEditCat();
+    $("editCat").addEventListener("change", () => { editCatManual = true; paintEditCat(); });
     $("editName").addEventListener("input", () => {
       if (editCatManual) return;
       const detected = detectCategory($("editName").value.trim(), catMemory);
       if (detected && $("editCat").value !== detected) {
         $("editCat").value = detected;
-        $("editCat").classList.remove("cat-flash"); void $("editCat").offsetWidth; $("editCat").classList.add("cat-flash");
+        paintEditCat(true);
       }
     });
     $("editQtyPlus").onclick = () => stepQty($("editQty"), 1);
@@ -1503,6 +1548,37 @@ function start() {
   };
   $("menuNotify").onclick = () => { closeDrawer(); toggleNotify(); };
   $("menuUsers").onclick = () => { closeDrawer(); showUsers(); };
+  $("menuCatColors").onclick = () => { closeDrawer(); showCatColors(); };
+  function showCatColors(focusCat) {
+    const rowsHtml = () => CATEGORIES.map(cat => `<div class="catcolorrow" ${cat === focusCat ? 'id="catColorFocus"' : ""}>
+      <div class="cchead">${catDotHtml(cat, false)}${esc(cat)}</div>
+      <div class="swatches">${CAT_PALETTE.map(col => `<button type="button" class="swatch ${catColor(cat) === col ? "sel" : ""}" data-swatch="${esc(cat)}|${col}" style="background:${col}" aria-label="צבע ${col} לקטגוריה ${esc(cat)}"></button>`).join("")}</div>
+    </div>`).join("");
+    openSheet("🎨 צבעי קטגוריות", `<p style="color:var(--muted);margin:0 0 6px">בחרו צבע לכל קטגוריה — זה נשמר וכל המשפחה רואה אותו צבע.</p>
+      <div id="catColorRows">${rowsHtml()}</div>
+      <button type="button" class="bigbtn alt" id="catColorsReset">↩️ חזרה לצבעי ברירת המחדל</button>`, () => true);
+    $("sheetSave").textContent = "סגירה";
+    const bind = () => {
+      document.querySelectorAll("[data-swatch]").forEach(b => b.onclick = () => {
+        const [cat, col] = b.dataset.swatch.split("|");
+        catColors = { ...catColors, [cat]: col };
+        set(ref(db, `lists/${room}/settings/catColors/${cat}`), col);
+        paintCatPill();
+        $("catColorRows").innerHTML = rowsHtml(); bind();
+        render(); renderMarket();
+      });
+      $("catColorsReset").onclick = () => {
+        catColors = {};
+        remove(ref(db, `lists/${room}/settings/catColors`));
+        paintCatPill();
+        $("catColorRows").innerHTML = rowsHtml(); bind();
+        render(); renderMarket();
+        showToast("הצבעים חזרו לברירת המחדל 🎨");
+      };
+    };
+    bind();
+    if (focusCat) setTimeout(() => $("catColorFocus")?.scrollIntoView({ block: "center" }), 60);
+  }
   function showUsers() {
     const people = new Map();
     const touch = (name, at, extra) => {
@@ -1563,8 +1639,8 @@ function start() {
       : `${sum.pct >= 0 ? "▲" : "▼"} ${Math.abs(sum.pct).toFixed(0)}% לעומת ${prevName} (${money(sum.prevTotal)})`;
     const bars = (rows) => {
       const max = Math.max(...rows.map(r => r.spend), 1);
-      return rows.map(r => `<div class="barrow"><span class="blabel">${esc(r.name)}</span>
-        <span class="btrack"><span class="bfill" style="display:block;width:${Math.max(3, r.spend / max * 100)}%"></span></span>
+      return rows.map(r => `<div class="barrow"><span class="blabel">${CATEGORIES.includes(r.name) ? catDotHtml(r.name, false) + " " : ""}${esc(r.name)}</span>
+        <span class="btrack"><span class="bfill" style="display:block;width:${Math.max(3, r.spend / max * 100)}%${CATEGORIES.includes(r.name) ? ";background:" + catColor(r.name) : ""}"></span></span>
         <span class="bval">${money(r.spend)}</span></div>`).join("");
     };
     return `<div class="sumcard"><h3>📊 סיכום חודשי</h3>
@@ -1617,8 +1693,8 @@ function start() {
       $("itemName").value = r.name;
       $("itemQty").value = r.qty || "";
       catManual = false;
-      if (r.category) catSelect.value = r.category;
-      for (const el of [$("itemName"), $("itemQty"), catSelect]) {
+      if (r.category) { catSelect.value = r.category; paintCatPill(true); }
+      for (const el of [$("itemName"), $("itemQty")]) {
         el.classList.remove("cat-flash"); void el.offsetWidth; el.classList.add("cat-flash");
       }
       $("addBtn").focus();
@@ -1950,13 +2026,17 @@ function start() {
         <input type="checkbox" class="finc" ${r.include ? "checked" : ""} aria-label="כלול פריט">
         <input type="text" class="fname" value="${esc(r.name)}" placeholder="שם מוצר">
         <input type="text" class="fqty" value="${esc(r.qty || "")}" placeholder="כמות" inputmode="text">
-        <select class="fcat">${CATEGORIES.map(c => `<option ${c === r.category ? "selected" : ""}>${c}</option>`).join("")}</select>
         <button class="iconbtn" data-fridgedel="${idx}" aria-label="מחק שורה">🗑️</button>
+        <div class="fcatwrap" style="--catcolor:${catColor(r.category || "אחר")}"><span class="catdot static" style="background:${catColor(r.category || "אחר")}"></span><label>קטגוריה</label><select class="fcat">${CATEGORIES.map(c => `<option ${c === r.category ? "selected" : ""}>${c}</option>`).join("")}</select></div>
       </div>`).join("")}
       <button class="bigbtn alt" id="fridgeAddRow">➕ הוסף שורה</button>
       <button class="bigbtn" id="fridgeSave">🛒 הוסף ${chosen} פריטים לרשימה</button>
       <button class="bigbtn alt" id="fridgeCancel">ביטול</button>`;
     document.querySelectorAll(".fridgerow .finc").forEach(cb => cb.onchange = () => { collectFridge(); renderFridgeReview(); });
+    document.querySelectorAll(".fridgerow .fcat").forEach(sel => sel.onchange = () => {
+      const wrap = sel.closest(".fcatwrap");
+      paintCatRow(wrap, wrap && wrap.querySelector(".catdot"), sel.value || "אחר", true);
+    });
     document.querySelectorAll("[data-fridgedel]").forEach(b => b.onclick = () => { collectFridge(); fridgeReview.splice(+b.dataset.fridgedel, 1); renderFridgeReview(); });
     $("fridgeAddRow").onclick = () => { collectFridge(); fridgeReview.push({ name: "", qty: "", category: "אחר", include: true }); renderFridgeReview(); };
     $("fridgeCancel").onclick = () => { fridgeReview = null; setView("list"); };
