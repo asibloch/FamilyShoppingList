@@ -4,60 +4,91 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>רשימת קניות משפחתית</title>
-<meta name="theme-color" content="#2bc48a">
+<meta name="theme-color" content="#2bc48a" id="themeColor">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="קניות">
+<script>
+(function(){var t=localStorage.getItem('shopping_theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;})();
+</script>
 <style>
+  :root{--bg:#f4f7f6;--card:#fff;--text:#17352a;--muted:#7a9489;--cat:#5b7a6e;--border:#cfe6dc;--soft:#eef5f2;--input:#fbfdfc;--green:#2bc48a;--green-dark:#1a7f5a;--urgent-bg:#fff1f0;--urgent-border:#e05252;--shadow:0 1px 3px rgba(0,0,0,.06)}
+  html[data-theme="dark"]{--bg:#101613;--card:#1c2420;--text:#e8f2ec;--muted:#9db8ab;--cat:#a8c8b8;--border:#33463c;--soft:#26332c;--input:#161e1a;--green:#2bc48a;--green-dark:#7fe3bb;--urgent-bg:#3a1f22;--urgent-border:#e05252;--shadow:0 1px 3px rgba(0,0,0,.4)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#f4f7f6;color:#17352a;padding-bottom:110px}
-  header{background:#2bc48a;color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:5}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:150px}
+  header{background:var(--green);color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:5}
+  header .titlerow{display:flex;align-items:center;justify-content:space-between;gap:10px}
   header h1{margin:0;font-size:22px}
+  #themeBtn{background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:99px;width:44px;height:44px;font-size:20px;cursor:pointer;flex:0 0 auto}
   header .sub{font-size:13px;opacity:.92;margin-top:2px}
   .bar{height:8px;background:rgba(255,255,255,.35);border-radius:99px;margin-top:10px;overflow:hidden}
   .bar>div{height:100%;background:#fff;width:0;transition:width .3s}
   main{max-width:560px;margin:0 auto;padding:14px 12px}
-  .cat{font-size:13px;font-weight:700;color:#5b7a6e;margin:16px 4px 6px}
-  .item{background:#fff;border-radius:14px;padding:12px 14px;margin:6px 0;display:flex;align-items:center;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .toolbar{display:flex;gap:8px;margin-bottom:6px}
+  #searchBox{flex:1;min-width:0;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;background:var(--card);color:var(--text)}
+  #shopBtn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;padding:0 14px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+  #shopBtn.active{background:var(--green);color:#fff;border-color:var(--green)}
+  .presence{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:10px 14px;font-size:15px;margin:8px 0}
+  .totals{display:flex;gap:8px;margin:8px 0}
+  .totals>div{flex:1;background:var(--card);border-radius:12px;padding:10px 12px;text-align:center;box-shadow:var(--shadow);font-size:14px;color:var(--cat)}
+  .totals b{display:block;font-size:19px;color:var(--text)}
+  .cat{font-size:13px;font-weight:700;color:var(--cat);margin:16px 4px 6px}
+  .cat.urgent{color:var(--urgent-border)}
+  .item{background:var(--card);border-radius:14px;padding:12px 14px;margin:6px 0;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+  .item.urgent{background:var(--urgent-bg);border:2px solid var(--urgent-border)}
   .item.bought{opacity:.55}
   .item.bought .name{text-decoration:line-through}
-  .check{width:30px;height:30px;border-radius:50%;border:2px solid #2bc48a;background:#fff;color:#fff;font-size:17px;flex:0 0 auto;cursor:pointer;line-height:1}
-  .item.bought .check{background:#2bc48a}
+  .check{width:30px;height:30px;border-radius:50%;border:2px solid var(--green);background:var(--card);color:#fff;font-size:17px;flex:0 0 auto;cursor:pointer;line-height:1}
+  .item.bought .check{background:var(--green)}
   .grow{flex:1;min-width:0}
   .name{font-size:17px;font-weight:600;word-break:break-word}
-  .meta{font-size:12px;color:#7a9489;margin-top:1px}
-  .iconbtn{border:none;background:#eef5f2;border-radius:10px;width:38px;height:38px;font-size:16px;cursor:pointer;flex:0 0 auto}
-  .empty{text-align:center;color:#7a9489;padding:44px 16px;font-size:16px}
+  .note{font-size:14px;color:var(--cat);margin-top:1px;word-break:break-word}
+  .meta{font-size:12px;color:var(--muted);margin-top:1px}
+  .iconbtn{border:none;background:var(--soft);color:var(--text);border-radius:10px;width:38px;height:38px;font-size:16px;cursor:pointer;flex:0 0 auto}
+  .empty{text-align:center;color:var(--muted);padding:44px 16px;font-size:16px}
   .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
-  .chip{flex:0 0 auto;border:1px solid #cfe6dc;background:#fff;border-radius:99px;padding:7px 14px;font-size:14px;cursor:pointer}
-  .addbar{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid #e2ede8;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
-  .addbar .row{max-width:560px;margin:0 auto;display:flex;gap:8px}
-  .addbar input,.addbar select{border:1px solid #cfe6dc;border-radius:12px;padding:12px;font-size:16px;background:#fbfdfc}
+  .chip{flex:0 0 auto;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:99px;padding:7px 14px;font-size:14px;cursor:pointer}
+  .addbar{position:fixed;bottom:0;right:0;left:0;background:var(--card);border-top:1px solid var(--border);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
+  .addbar .row{max-width:560px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap}
+  .addbar input,.addbar select{border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;background:var(--input);color:var(--text)}
   #itemName{flex:1;min-width:0}
-  #itemQty{width:74px}
-  #itemCat{max-width:118px}
-  #addBtn{background:#2bc48a;color:#fff;border:none;border-radius:12px;padding:0 20px;font-size:17px;font-weight:700;cursor:pointer}
-  .clearbtn{display:block;margin:18px auto 0;background:none;border:1px solid #cfe6dc;color:#3d6b5a;border-radius:99px;padding:9px 18px;font-size:14px;cursor:pointer}
-  .toast{position:fixed;bottom:96px;right:50%;transform:translateX(50%);background:#17352a;color:#fff;border-radius:99px;padding:10px 18px;font-size:14px;display:none;z-index:9;align-items:center;gap:14px;white-space:nowrap}
+  #addBtn{background:var(--green);color:#fff;border:none;border-radius:12px;padding:0 20px;font-size:17px;font-weight:700;cursor:pointer}
+  .stepper{display:flex;align-items:stretch;gap:0}
+  .stepper button{width:44px;border:1px solid var(--border);background:var(--soft);color:var(--text);font-size:20px;font-weight:700;cursor:pointer}
+  .stepper button:first-child{border-radius:0 12px 12px 0}
+  .stepper button:last-child{border-radius:12px 0 0 12px}
+  .stepper input{width:64px;text-align:center;border-radius:0;border-left:none;border-right:none}
+  #itemCat{flex:1;min-width:0}
+  .togglebtn{border:1px solid var(--border);background:var(--soft);color:var(--text);border-radius:12px;padding:0 12px;font-size:15px;font-weight:700;cursor:pointer;min-height:48px}
+  .togglebtn.on{background:var(--urgent-bg);border-color:var(--urgent-border);color:var(--urgent-border)}
+  .morerow{display:none;max-width:560px;margin:8px auto 0;gap:8px}
+  .morerow.open{display:flex}
+  #itemNote{flex:1;min-width:0}
+  #itemPrice{width:110px}
+  .clearbtn{display:block;margin:18px auto 0;background:none;border:1px solid var(--border);color:var(--cat);border-radius:99px;padding:9px 18px;font-size:14px;cursor:pointer}
+  .toast{position:fixed;bottom:140px;right:50%;transform:translateX(50%);background:#17352a;color:#fff;border-radius:99px;padding:10px 18px;font-size:14px;display:none;z-index:9;align-items:center;gap:14px;white-space:nowrap}
   .toast button{background:none;border:none;color:#7fe3bb;font-weight:700;font-size:14px;cursor:pointer}
   .overlay{position:fixed;inset:0;background:rgba(10,30,22,.5);display:none;align-items:flex-end;z-index:10}
-  .sheet{background:#fff;width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+  .sheet{background:var(--card);color:var(--text);width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
   .sheet h2{margin:0 0 12px;font-size:19px}
-  .sheet label{font-size:13px;color:#5b7a6e;display:block;margin:10px 0 4px}
-  .sheet input,.sheet select{width:100%;border:1px solid #cfe6dc;border-radius:12px;padding:12px;font-size:16px}
+  .sheet label{font-size:13px;color:var(--cat);display:block;margin:10px 0 4px}
+  .sheet input,.sheet select{width:100%;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;background:var(--input);color:var(--text)}
+  .sheet .stepper input{width:80px}
+  .sheet .checkrow{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:16px;cursor:pointer}
+  .sheet .checkrow input{width:24px;height:24px;accent-color:#e05252}
   .sheet .actions{display:flex;gap:10px;margin-top:18px}
   .sheet .actions button{flex:1;border:none;border-radius:12px;padding:13px;font-size:16px;font-weight:700;cursor:pointer}
-  .primary{background:#2bc48a;color:#fff}
-  .ghost{background:#eef5f2;color:#17352a}
-  .setup{background:#fff;border-radius:16px;padding:20px 18px;line-height:1.65;font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .primary{background:var(--green);color:#fff}
+  .ghost{background:var(--soft);color:var(--text)}
+  .setup{background:var(--card);border-radius:16px;padding:20px 18px;line-height:1.65;font-size:15px;box-shadow:var(--shadow)}
   .setup ol{padding-right:20px}
   .offline{background:#b3261e;color:#fff;text-align:center;font-size:13px;padding:6px;display:none}
 
   @media (max-width:600px){
-    body{padding-bottom:170px}
+    body{padding-bottom:210px}
     header{padding:16px 16px 12px}
     header h1{font-size:24px}
     header .sub{font-size:15px}
@@ -65,25 +96,35 @@
     .cat{font-size:15px;margin:18px 4px 8px}
     .item{padding:16px 14px;border-radius:16px;gap:14px}
     .name{font-size:19px}
+    .note{font-size:15px}
     .meta{font-size:14px}
     .check{width:38px;height:38px;font-size:20px}
     .iconbtn{width:44px;height:44px;font-size:18px}
     .chip{padding:10px 16px;font-size:16px}
+    #searchBox{font-size:17px;padding:14px}
+    #shopBtn{font-size:16px;padding:0 12px}
     .addbar{padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
-    .addbar .row{flex-wrap:wrap}
     #itemName{flex:1 1 calc(100% - 110px);font-size:18px;padding:14px}
     #addBtn{flex:0 0 98px;font-size:18px;min-height:52px}
-    #itemQty{flex:1 1 30%;width:auto;font-size:17px;padding:13px}
-    #itemCat{flex:1 1 60%;max-width:none;font-size:17px;padding:13px}
+    .stepper{flex:0 0 auto}
+    .stepper button{width:48px;min-height:52px}
+    .stepper input{width:58px;font-size:17px}
+    #itemCat{flex:1 1 40%;font-size:17px;padding:13px}
+    .togglebtn{min-height:52px;font-size:16px}
+    #itemNote{font-size:17px;padding:13px}
+    #itemPrice{font-size:17px;padding:13px}
     .clearbtn{font-size:16px;padding:12px 22px}
     .empty{font-size:18px}
-    .toast{bottom:160px;font-size:16px}
+    .toast{bottom:200px;font-size:16px}
   }
 </style>
 </head>
 <body>
 <header>
-  <h1>🛒 רשימת קניות משפחתית</h1>
+  <div class="titlerow">
+    <h1>🛒 רשימת קניות משפחתית</h1>
+    <button id="themeBtn" aria-label="מצב לילה">🌙</button>
+  </div>
   <div class="sub" id="statusLine">מתחבר…</div>
   <div class="bar"><div id="progress"></div></div>
 </header>
@@ -93,9 +134,19 @@
 <div class="addbar" id="addbar" style="display:none">
   <div class="row">
     <input id="itemName" placeholder="מה צריך לקנות?" autocomplete="off">
-    <input id="itemQty" placeholder="כמות" autocomplete="off">
-    <select id="itemCat"></select>
     <button id="addBtn">הוספה</button>
+    <div class="stepper">
+      <button type="button" id="qtyMinus" aria-label="הפחת כמות">−</button>
+      <input id="itemQty" placeholder="כמות" autocomplete="off" inputmode="text">
+      <button type="button" id="qtyPlus" aria-label="הוסף כמות">+</button>
+    </div>
+    <select id="itemCat"></select>
+    <button type="button" class="togglebtn" id="urgentBtn" aria-pressed="false">🔥 דחוף</button>
+    <button type="button" class="togglebtn" id="moreBtn" aria-expanded="false">עוד ▾</button>
+  </div>
+  <div class="morerow" id="moreRow">
+    <input id="itemNote" placeholder="הערה (למשל: רק של תנובה)" autocomplete="off">
+    <input id="itemPrice" placeholder="מחיר ₪" autocomplete="off" inputmode="decimal">
   </div>
 </div>
 
@@ -113,15 +164,30 @@
 </div>
 
 <script src="config.js?v=3"></script>
-<script>window.__bootTimer=setTimeout(function(){var el=document.getElementById('statusLine');if(el&&!window.__booted){el.innerHTML='הטעינה נתקעה. <button onclick="location.reload(true)" style="font:inherit;color:#1a7f5a;font-weight:700;background:none;border:none;text-decoration:underline">נסו לרענן</button> או פתחו את הקישור ב־Chrome'}},8000)</script>
+<script>window.__bootTimer=setTimeout(function(){var el=document.getElementById('statusLine');if(el&&!window.__booted){el.innerHTML='הטעינה נתקעה. <button onclick="location.reload(true)" style="font:inherit;color:#fff;font-weight:700;background:none;border:none;text-decoration:underline">נסו לרענן</button> או פתחו את הקישור ב־Chrome'}},8000)</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getDatabase, ref, push, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { getDatabase, ref, push, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 const CATEGORIES = ["ירקות ופירות","חלב וביצים","לחם ומאפים","בשר ודגים","מזווה","קפואים","שתייה","ניקיון ובית","אחר"];
 const STAPLES = ["חלב","ביצים","לחם","גבינה צהובה","עגבניות","מלפפונים","בצל","תפוחי אדמה","אורז","פסטה","קפה","סוכר"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => "₪" + (Math.round(n * 100) / 100).toLocaleString("he-IL", { maximumFractionDigits: 2 });
+
+// Night mode toggle (default from prefers-color-scheme, set in head)
+function paintThemeBtn() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  $("themeBtn").textContent = dark ? "☀️" : "🌙";
+  $("themeColor").content = dark ? "#101613" : "#2bc48a";
+}
+paintThemeBtn();
+$("themeBtn").onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("shopping_theme", next);
+  paintThemeBtn();
+};
 
 const cfg = window.FIREBASE_CONFIG || {};
 const configMissing = !cfg.apiKey || cfg.apiKey.includes("PASTE_");
@@ -143,14 +209,28 @@ if (configMissing) {
   start();
 }
 
+function stepQty(input, delta) {
+  const v = input.value.trim();
+  const m = v.match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
+  if (!m) { input.value = delta > 0 ? "1" : ""; return; }
+  const n = Math.max(0, parseFloat(m[1]) + delta);
+  input.value = n === 0 ? "" : (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100)) + (m[2] ? " " + m[2] : "");
+}
+
 function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   const room = new URLSearchParams(location.search).get("r") || window.DEFAULT_ROOM || "family";
   const app = initializeApp(cfg);
   const db = getDatabase(app);
   const itemsRef = ref(db, `lists/${room}/items`);
+  const historyRef = ref(db, `lists/${room}/history`);
+  const presenceRef = ref(db, `lists/${room}/presence`);
 
   let myName = localStorage.getItem("shopping_name") || "";
   let items = {};
+  let history = {};
+  let presence = {};
+  let search = "";
+  let urgentOn = false;
   let lastDeleted = null;
 
   const catSelect = $("itemCat");
@@ -160,13 +240,13 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   window.addEventListener("online", () => $("offlineBanner").style.display = "none");
   window.addEventListener("offline", () => $("offlineBanner").style.display = "block");
 
-  onValue(itemsRef, snap => {
-    items = snap.val() || {};
-    render();
-  }, err => {
+  onValue(itemsRef, snap => { items = snap.val() || {}; render(); }, err => {
     $("statusLine").textContent = "שגיאת חיבור למסד הנתונים — בדקו את כללי האבטחה";
     console.error(err);
   });
+  onValue(historyRef, snap => { history = snap.val() || {}; render(); });
+  onValue(presenceRef, snap => { presence = snap.val() || {}; render(); });
+  setInterval(() => { if (document.activeElement?.id !== "searchBox") render(); }, 60000); // refresh "בסופר לפני X דק׳" + expiry
 
   function ensureName(cb) {
     if (myName) return cb();
@@ -178,20 +258,70 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     setTimeout(() => $("nameInput")?.focus(), 50);
   }
 
-  function addItem(name, qty, cat) {
+  function addItem(name, opts = {}) {
     ensureName(() => push(itemsRef, {
-      name, qty: qty || "", category: cat || "אחר",
+      name, qty: opts.qty || "", category: opts.category || "אחר",
+      note: opts.note || "", price: opts.price || null, urgent: !!opts.urgent,
       bought: false, addedBy: myName, addedAt: Date.now()
     }));
   }
 
+  const parsePrice = v => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) && n > 0 ? n : null; };
+
+  $("urgentBtn").onclick = () => {
+    urgentOn = !urgentOn;
+    $("urgentBtn").classList.toggle("on", urgentOn);
+    $("urgentBtn").setAttribute("aria-pressed", urgentOn);
+  };
+  $("moreBtn").onclick = () => {
+    const open = $("moreRow").classList.toggle("open");
+    $("moreBtn").textContent = open ? "עוד ▴" : "עוד ▾";
+    $("moreBtn").setAttribute("aria-expanded", open);
+  };
+  $("qtyPlus").onclick = () => stepQty($("itemQty"), 1);
+  $("qtyMinus").onclick = () => stepQty($("itemQty"), -1);
+
   $("addBtn").onclick = () => {
     const name = $("itemName").value.trim();
     if (!name) return;
-    addItem(name, $("itemQty").value.trim(), catSelect.value);
-    $("itemName").value = ""; $("itemQty").value = ""; $("itemName").focus();
+    addItem(name, {
+      qty: $("itemQty").value.trim(), category: catSelect.value,
+      note: $("itemNote").value.trim(), price: parsePrice($("itemPrice").value), urgent: urgentOn
+    });
+    $("itemName").value = ""; $("itemQty").value = ""; $("itemNote").value = ""; $("itemPrice").value = "";
+    if (urgentOn) $("urgentBtn").click();
+    $("itemName").focus();
   };
   $("itemName").addEventListener("keydown", e => { if (e.key === "Enter") $("addBtn").click(); });
+
+  const histKey = name => name.trim().toLowerCase().replace(/[.#$\[\]\/]/g, "_");
+  function recordHistory(i) {
+    if (!i?.name) return;
+    const key = histKey(i.name);
+    const prev = history[key] || {};
+    set(ref(db, `lists/${room}/history/${key}`), {
+      name: i.name, category: i.category || "אחר", qty: i.qty || "",
+      note: i.note || "", price: i.price || null,
+      count: (prev.count || 0) + 1, lastAt: Date.now()
+    });
+  }
+
+  const nameKey = () => histKey(myName);
+  function toggleShopping() {
+    ensureName(() => {
+      const mine = presence[nameKey()];
+      const active = mine && Date.now() - mine.at < 2 * 3600 * 1000;
+      if (active) remove(ref(db, `lists/${room}/presence/${nameKey()}`));
+      else set(ref(db, `lists/${room}/presence/${nameKey()}`), { name: myName, at: Date.now() });
+    });
+  }
+
+  function ago(at) {
+    const mins = Math.max(0, Math.round((Date.now() - at) / 60000));
+    if (mins < 1) return "עכשיו";
+    if (mins < 60) return `לפני ${mins} דק׳`;
+    return `לפני ${Math.floor(mins / 60)} שע׳${mins % 60 ? ` ו־${mins % 60} דק׳` : ""}`;
+  }
 
   function render() {
     const entries = Object.entries(items).map(([id, v]) => ({ id, ...v }));
@@ -202,38 +332,95 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
       : "הרשימה ריקה — הוסיפו את הפריט הראשון";
     $("progress").style.width = entries.length ? `${(bought.length / entries.length) * 100}%` : "0";
 
-    let html = `<div class="chips">${STAPLES.map(s => `<button class="chip" data-staple="${esc(s)}">+ ${esc(s)}</button>`).join("")}</div>`;
+    const q = search.trim().toLowerCase();
+    const match = i => !q || [i.name, i.note, i.category, i.addedBy].some(f => (f || "").toLowerCase().includes(q));
+    const openShown = open.filter(match);
+    const boughtShown = bought.filter(match);
+
+    const shoppers = Object.values(presence).filter(p => p && Date.now() - p.at < 2 * 3600 * 1000);
+    const iAmShopping = myName && shoppers.some(p => p.name === myName);
+
+    let html = `<div class="toolbar">
+      <input id="searchBox" placeholder="🔍 חיפוש ברשימה" autocomplete="off" value="${esc(search)}">
+      <button id="shopBtn" class="${iAmShopping ? "active" : ""}">${iAmShopping ? "✓ אני בסופר" : "🛒 אני הולך לקנות"}</button>
+    </div>`;
+    if (shoppers.length) {
+      html += `<div class="presence">🛒 ${shoppers.map(p => `<b>${esc(p.name)}</b> בסופר (${ago(p.at)})`).join(" · ")}</div>`;
+    }
+
+    const sum = list => list.reduce((s, i) => s + (parsePrice(i.price) || 0), 0);
+    const openSum = sum(open), boughtSum = sum(bought);
+    if (openSum || boughtSum) {
+      html += `<div class="totals">
+        <div>נשאר לקנות<b>${money(openSum)}</b></div>
+        <div>בעגלה<b>${money(boughtSum)}</b></div>
+      </div>`;
+    }
+
+    html += `<div class="chips">${STAPLES.map(s => `<button class="chip" data-staple="${esc(s)}">+ ${esc(s)}</button>`).join("")}</div>`;
     if (!entries.length) html += `<div class="empty">🛒<br>אין פריטים עדיין</div>`;
+    else if (q && !openShown.length && !boughtShown.length) html += `<div class="empty">לא נמצא ״${esc(search)}״</div>`;
+
+    const urgent = openShown.filter(i => i.urgent).sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+    if (urgent.length) html += `<div class="cat urgent">🔥 דחוף</div>` + urgent.map(itemHtml).join("");
 
     const byCat = {};
-    open.sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0))
+    openShown.filter(i => !i.urgent).sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0))
         .forEach(i => (byCat[i.category || "אחר"] ||= []).push(i));
     for (const cat of CATEGORIES) {
       if (!byCat[cat]?.length) continue;
       html += `<div class="cat">${esc(cat)}</div>` + byCat[cat].map(itemHtml).join("");
     }
-    if (bought.length) {
-      html += `<div class="cat">בעגלה ✓</div>` + bought.map(itemHtml).join("");
+    if (boughtShown.length) {
+      html += `<div class="cat">בעגלה ✓</div>` + boughtShown.map(itemHtml).join("");
+    }
+    if (bought.length && !q) {
       html += `<button class="clearbtn" id="clearBought">נקה את מה שנקנה (${bought.length})</button>`;
+    }
+
+    const openNames = new Set(open.map(i => histKey(i.name)));
+    const recent = Object.values(history)
+      .filter(h => h?.name && !openNames.has(histKey(h.name)) && (!q || h.name.toLowerCase().includes(q)))
+      .sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0)).slice(0, 12);
+    if (recent.length) {
+      html += `<div class="cat">נקנו לאחרונה — לחיצה מוסיפה שוב</div>
+        <div class="chips">${recent.map(h => `<button class="chip" data-history="${esc(histKey(h.name))}">↩ ${esc(h.name)}</button>`).join("")}</div>`;
     }
     $("main").innerHTML = html;
 
-    document.querySelectorAll("[data-staple]").forEach(b => b.onclick = () => addItem(b.dataset.staple, "", "אחר"));
+    const sb = $("searchBox");
+    sb.oninput = () => {
+      search = sb.value;
+      const pos = sb.selectionStart;
+      render();
+      const nb = $("searchBox"); nb.focus(); nb.setSelectionRange(pos, pos);
+    };
+    $("shopBtn").onclick = toggleShopping;
+    document.querySelectorAll("[data-staple]").forEach(b => b.onclick = () => addItem(b.dataset.staple, {}));
+    document.querySelectorAll("[data-history]").forEach(b => b.onclick = () => {
+      const h = history[b.dataset.history]; if (!h) return;
+      addItem(h.name, { qty: h.qty, category: h.category, note: h.note, price: h.price });
+    });
     document.querySelectorAll("[data-toggle]").forEach(b => b.onclick = () => {
       const it = items[b.dataset.toggle];
+      if (!it.bought) recordHistory(it);
       update(ref(db, `lists/${room}/items/${b.dataset.toggle}`), { bought: !it.bought });
     });
     document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editItem(b.dataset.edit));
     document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => deleteItem(b.dataset.del));
     const clear = $("clearBought");
-    if (clear) clear.onclick = () => bought.forEach(i => remove(ref(db, `lists/${room}/items/${i.id}`)));
+    if (clear) clear.onclick = () => bought.forEach(i => { recordHistory(i); remove(ref(db, `lists/${room}/items/${i.id}`)); });
   }
 
   function itemHtml(i) {
-    const meta = [i.qty, i.addedBy ? `הוסיף/ה ${i.addedBy}` : ""].filter(Boolean).join(" · ");
-    return `<div class="item ${i.bought ? "bought" : ""}">
+    const meta = [i.qty, parsePrice(i.price) ? money(parsePrice(i.price)) : "", i.addedBy ? `הוסיף/ה ${i.addedBy}` : ""].filter(Boolean).join(" · ");
+    return `<div class="item ${i.bought ? "bought" : ""} ${i.urgent && !i.bought ? "urgent" : ""}">
       <button class="check" data-toggle="${i.id}" aria-label="סמן כנקנה">${i.bought ? "✓" : ""}</button>
-      <div class="grow"><div class="name">${esc(i.name)}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ""}</div>
+      <div class="grow">
+        <div class="name">${i.urgent && !i.bought ? "🔥 " : ""}${esc(i.name)}</div>
+        ${i.note ? `<div class="note">${esc(i.note)}</div>` : ""}
+        ${meta ? `<div class="meta">${esc(meta)}</div>` : ""}
+      </div>
       <button class="iconbtn" data-edit="${i.id}" aria-label="עריכה">✏️</button>
       <button class="iconbtn" data-del="${i.id}" aria-label="מחיקה">🗑️</button>
     </div>`;
@@ -243,12 +430,26 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     const i = items[id]; if (!i) return;
     openSheet("עריכת פריט", `
       <label>שם</label><input id="editName" value="${esc(i.name)}">
-      <label>כמות</label><input id="editQty" value="${esc(i.qty || "")}">
-      <label>קטגוריה</label><select id="editCat">${CATEGORIES.map(c => `<option ${c === i.category ? "selected" : ""}>${c}</option>`).join("")}</select>`,
+      <label>כמות</label>
+      <div class="stepper">
+        <button type="button" id="editQtyMinus" aria-label="הפחת כמות">−</button>
+        <input id="editQty" value="${esc(i.qty || "")}" placeholder="כמות">
+        <button type="button" id="editQtyPlus" aria-label="הוסף כמות">+</button>
+      </div>
+      <label>קטגוריה</label><select id="editCat">${CATEGORIES.map(c => `<option ${c === i.category ? "selected" : ""}>${c}</option>`).join("")}</select>
+      <label>הערה</label><input id="editNote" value="${esc(i.note || "")}" placeholder="למשל: רק של תנובה">
+      <label>מחיר משוער (₪)</label><input id="editPrice" value="${i.price ?? ""}" inputmode="decimal" placeholder="למשל: 12.90">
+      <label class="checkrow"><input type="checkbox" id="editUrgent" ${i.urgent ? "checked" : ""}> 🔥 דחוף</label>`,
       () => {
         const name = $("editName").value.trim(); if (!name) return false;
-        update(ref(db, `lists/${room}/items/${id}`), { name, qty: $("editQty").value.trim(), category: $("editCat").value });
+        update(ref(db, `lists/${room}/items/${id}`), {
+          name, qty: $("editQty").value.trim(), category: $("editCat").value,
+          note: $("editNote").value.trim(), price: parsePrice($("editPrice").value),
+          urgent: $("editUrgent").checked
+        });
       });
+    $("editQtyPlus").onclick = () => stepQty($("editQty"), 1);
+    $("editQtyMinus").onclick = () => stepQty($("editQty"), -1);
   }
 
   function deleteItem(id) {
