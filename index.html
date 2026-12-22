@@ -19,19 +19,19 @@
   html[data-theme="dark"]{--bg:#101613;--card:#1c2420;--text:#e8f2ec;--muted:#9db8ab;--cat:#a8c8b8;--border:#33463c;--soft:#26332c;--input:#161e1a;--green:#2bc48a;--green-dark:#7fe3bb;--urgent-bg:#3a1f22;--urgent-border:#e05252;--shadow:0 1px 3px rgba(0,0,0,.4)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:150px}
-  header{background:var(--green);color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:5}
+  header{background:var(--green);color:#fff;padding:10px 14px 8px;position:sticky;top:0;z-index:5}
   header .titlerow{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  header h1{margin:0;font-size:22px}
-  #themeBtn{background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:99px;width:44px;height:44px;font-size:20px;cursor:pointer;flex:0 0 auto}
-  header .sub{font-size:13px;opacity:.92;margin-top:2px}
-  .bar{height:8px;background:rgba(255,255,255,.35);border-radius:99px;margin-top:10px;overflow:hidden}
+  header h1{margin:0;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbtn{background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:99px;width:38px;height:38px;font-size:18px;cursor:pointer;flex:0 0 auto}
+  header .sub{font-size:13px;opacity:.92;margin-top:1px}
+  .bar{height:5px;background:rgba(255,255,255,.35);border-radius:99px;margin-top:6px;overflow:hidden}
   .bar>div{height:100%;background:#fff;width:0;transition:width .3s}
-  main{max-width:560px;margin:0 auto;padding:14px 12px}
+  main{max-width:560px;margin:0 auto;padding:10px 12px}
   .toolbar{display:flex;gap:8px;margin-bottom:6px}
-  #searchBox{flex:1;min-width:0;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;background:var(--card);color:var(--text)}
+  #searchBox{width:100%;border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:15px;background:var(--card);color:var(--text);margin:2px 0 6px}
   #shopBtn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;padding:0 14px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
   #shopBtn.active{background:var(--green);color:#fff;border-color:var(--green)}
-  .presence{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:10px 14px;font-size:15px;margin:8px 0}
+  .presence{background:var(--soft);border:1px solid var(--border);border-radius:10px;padding:7px 12px;font-size:14px;margin:6px 0}
   .totals{display:flex;gap:8px;margin:8px 0}
   .totals>div{flex:1;background:var(--card);border-radius:12px;padding:10px 12px;text-align:center;box-shadow:var(--shadow);font-size:14px;color:var(--cat)}
   .totals b{display:block;font-size:19px;color:var(--text)}
@@ -48,9 +48,10 @@
   .note{font-size:14px;color:var(--cat);margin-top:1px;word-break:break-word}
   .meta{font-size:12px;color:var(--muted);margin-top:1px}
   .iconbtn{border:none;background:var(--soft);color:var(--text);border-radius:10px;width:38px;height:38px;font-size:16px;cursor:pointer;flex:0 0 auto}
-  .empty{text-align:center;color:var(--muted);padding:44px 16px;font-size:16px}
-  .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
-  .chip{flex:0 0 auto;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:99px;padding:7px 14px;font-size:14px;cursor:pointer}
+  .empty{text-align:center;color:var(--muted);padding:22px 16px;font-size:16px}
+  .chips{display:flex;gap:7px;overflow-x:auto;padding:3px 2px 8px;scrollbar-width:none;-webkit-mask-image:linear-gradient(to left,transparent,#000 28px);mask-image:linear-gradient(to left,transparent,#000 28px)}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:99px;padding:7px 13px;font-size:15px;cursor:pointer}
   .addbar{position:fixed;bottom:0;right:0;left:0;background:var(--card);border-top:1px solid var(--border);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
   .addbar .row{max-width:560px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap}
   .addbar input,.addbar select{border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;background:var(--input);color:var(--text)}
@@ -85,11 +86,10 @@
   .ghost{background:var(--soft);color:var(--text)}
   .setup{background:var(--card);border-radius:16px;padding:20px 18px;line-height:1.65;font-size:15px;box-shadow:var(--shadow)}
   .setup ol{padding-right:20px}
-  .tabs{display:flex;gap:8px;margin-top:12px}
-  .tabs button{flex:1;border:none;border-radius:12px;padding:13px;font-size:17px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.25);color:#fff;min-height:52px}
+  .tabs{display:flex;gap:4px;margin-top:8px;background:rgba(255,255,255,.22);border-radius:12px;padding:3px}
+  .tabs button{flex:1;border:none;border-radius:9px;padding:7px;font-size:15px;font-weight:700;cursor:pointer;background:transparent;color:#fff;min-height:36px}
   .tabs button.active{background:#fff;color:var(--green-dark)}
-  #receiptBtn{background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:99px;width:44px;height:44px;font-size:20px;cursor:pointer;flex:0 0 auto}
-  .bigbtn{display:block;width:100%;border:none;border-radius:14px;padding:16px;font-size:18px;font-weight:700;cursor:pointer;background:var(--green);color:#fff;margin:8px 0;min-height:56px}
+    .bigbtn{display:block;width:100%;border:none;border-radius:14px;padding:16px;font-size:18px;font-weight:700;cursor:pointer;background:var(--green);color:#fff;margin:8px 0;min-height:56px}
   .bigbtn.alt{background:var(--soft);color:var(--text);border:1px solid var(--border)}
   .rcard{background:var(--card);border-radius:14px;padding:14px;margin:8px 0;box-shadow:var(--shadow);cursor:pointer}
   .rcard .rtop{display:flex;justify-content:space-between;gap:10px;align-items:center}
@@ -115,8 +115,9 @@
   .offline{background:#b3261e;color:#fff;text-align:center;font-size:13px;padding:6px;display:none}
 
 
-  .listbar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;align-items:center}
-  .listchip{flex:0 0 auto;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:99px;padding:10px 18px;font-size:16px;font-weight:700;cursor:pointer;min-height:48px}
+  .listbar{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 7px;align-items:center;scrollbar-width:none;-webkit-mask-image:linear-gradient(to left,transparent,#000 28px);mask-image:linear-gradient(to left,transparent,#000 28px)}
+  .listbar::-webkit-scrollbar{display:none}
+  .listchip{flex:0 0 auto;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:99px;padding:7px 15px;font-size:15px;font-weight:700;cursor:pointer;min-height:38px}
   .listchip.active{background:var(--green);color:#fff;border-color:var(--green)}
   .actionrow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}
   .actionbtn{flex:0 0 auto;border:1px solid var(--border);background:var(--soft);color:var(--text);border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer;min-height:48px}
@@ -140,35 +141,35 @@
   #scanOverlay .sbar{padding:14px;display:flex;gap:10px;background:#111}
   #scanOverlay .sbar button{flex:1;border:none;border-radius:12px;padding:16px;font-size:17px;font-weight:700;cursor:pointer;min-height:56px}
 
+
+  #drawerWrap{position:fixed;inset:0;background:rgba(10,30,22,.5);display:none;z-index:15}
+  #drawerWrap.open{display:block}
+  #drawer{position:absolute;top:0;right:0;bottom:0;width:min(300px,84vw);background:var(--card);color:var(--text);padding:16px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:-4px 0 24px rgba(0,0,0,.25);overflow-y:auto}
+  #drawer h2{margin:2px 4px 12px;font-size:18px}
+  .menubtn{display:flex;align-items:center;gap:12px;width:100%;border:none;background:var(--soft);color:var(--text);border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin:7px 0;text-align:right;min-height:52px}
+  .menubtn.on{background:var(--green);color:#fff}
   @media (max-width:600px){
-    body{padding-bottom:210px}
-    header{padding:16px 16px 12px}
-    header h1{font-size:24px}
-    header .sub{font-size:15px}
-    main{padding:12px 10px}
-    .cat{font-size:15px;margin:18px 4px 8px}
-    .item{padding:16px 14px;border-radius:16px;gap:14px}
-    .name{font-size:19px}
+    body{padding-bottom:148px}
+    main{padding:9px 10px}
+    .cat{font-size:14px;margin:14px 4px 6px}
+    .item{padding:13px 12px;border-radius:14px;gap:12px}
+    .name{font-size:18px}
     .note{font-size:15px}
-    .meta{font-size:14px}
-    .check{width:38px;height:38px;font-size:20px}
-    .iconbtn{width:44px;height:44px;font-size:18px}
-    .chip{padding:10px 16px;font-size:16px}
-    #searchBox{font-size:17px;padding:14px}
-    #shopBtn{font-size:16px;padding:0 12px}
-    .addbar{padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
-    #itemName{flex:1 1 calc(100% - 110px);font-size:18px;padding:14px}
-    #addBtn{flex:0 0 98px;font-size:18px;min-height:52px}
-    .stepper{flex:0 0 auto}
-    .stepper button{width:48px;min-height:52px}
-    .stepper input{width:58px;font-size:17px}
-    #itemCat{flex:1 1 40%;font-size:17px;padding:13px}
-    .togglebtn{min-height:52px;font-size:16px}
-    #itemNote{font-size:17px;padding:13px}
-    #itemPrice{font-size:17px;padding:13px}
-    .clearbtn{font-size:16px;padding:12px 22px}
-    .empty{font-size:18px}
-    .toast{bottom:200px;font-size:16px}
+    .meta{font-size:13px}
+    .check{width:36px;height:36px;font-size:19px}
+    .iconbtn{width:40px;height:40px;font-size:17px}
+    .addbar{padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+    .addbar .row{gap:7px}
+    #itemName{flex:1 1 calc(100% - 104px);font-size:17px;padding:12px}
+    #addBtn{flex:0 0 92px;font-size:17px;min-height:48px;padding:0 8px}
+    .stepper button{width:40px;min-height:46px}
+    .stepper input{width:50px;font-size:16px;padding:10px 4px}
+    #itemCat{flex:1 1 0;font-size:15px;padding:11px 8px}
+    .togglebtn{min-height:46px;font-size:15px;padding:0 11px}
+    #itemNote{font-size:16px;padding:11px}
+    #itemPrice{font-size:16px;padding:11px;width:96px}
+    .clearbtn{font-size:15px;padding:10px 20px}
+    .toast{bottom:150px;font-size:15px}
   }
 </style>
 </head>
@@ -176,13 +177,22 @@
 <header>
   <div class="titlerow">
     <h1>🛒 רשימת קניות משפחתית</h1>
-    <span style="display:flex;gap:8px"><button id="receiptBtn" aria-label="צלם קבלה">🧾</button><button id="themeBtn" aria-label="מצב לילה">🌙</button></span>
+    <span style="display:flex;gap:7px"><button id="receiptBtn" class="hbtn" aria-label="צלם קבלה">🧾</button><button id="themeBtn" class="hbtn" aria-label="מצב לילה">🌙</button><button id="menuBtn" class="hbtn" aria-label="תפריט">☰</button></span>
   </div>
   <div class="sub" id="statusLine">מתחבר…</div>
   <div class="bar"><div id="progress"></div></div>
   <nav class="tabs"><button id="tabList" class="active">🛒 רשימה</button><button id="tabReceipts">🧾 קבלות</button></nav>
 </header>
 <div class="offline" id="offlineBanner">אין חיבור לאינטרנט — השינויים יסונכרנו כשיחזור</div>
+<div id="drawerWrap"><div id="drawer">
+  <h2>☰ פעולות</h2>
+  <button class="menubtn" id="menuShop">🛒 אני הולך לקנות</button>
+  <button class="menubtn" id="menuMarket">🏪 מצב סופר</button>
+  <button class="menubtn" id="menuBarcode">📷 סריקת ברקוד</button>
+  <button class="menubtn" id="menuWa">💬 שיתוף בוואטסאפ</button>
+  <button class="menubtn" id="menuNotify">🔔 הפעל התראות</button>
+  <button class="menubtn" id="menuClose">✕ סגירה</button>
+</div></div>
 <main id="main"></main>
 
 <div class="addbar" id="addbar" style="display:none">
@@ -195,7 +205,7 @@
       <button type="button" id="qtyPlus" aria-label="הוסף כמות">+</button>
     </div>
     <select id="itemCat"></select>
-    <button type="button" class="togglebtn" id="urgentBtn" aria-pressed="false">🔥 דחוף</button>
+    <button type="button" class="togglebtn" id="urgentBtn" aria-pressed="false" aria-label="דחוף" title="דחוף">🔥</button>
     <button type="button" class="togglebtn" id="moreBtn" aria-expanded="false">עוד ▾</button>
   </div>
   <div class="morerow" id="moreRow">
@@ -719,16 +729,9 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
       <button class="listchip" id="newListBtn">➕ רשימה</button>
       <button class="listchip" id="editListBtn" aria-label="עריכת רשימה">✏️</button>
     </div>
-    <div class="actionrow">
-      <button class="actionbtn" id="marketBtn">🏪 מצב סופר</button>
-      <button class="actionbtn" id="barcodeBtn">📷 סריקת ברקוד</button>
-      <button class="actionbtn" id="waBtn">💬 שיתוף בוואטסאפ</button>
-      <button class="actionbtn ${notifyOn ? "on" : ""}" id="notifyBtn">${notifyOn ? "🔔 התראות פעילות" : "🔔 הפעל התראות"}</button>
-    </div>
-    <div class="toolbar">
-      <input id="searchBox" placeholder="🔍 חיפוש ברשימה" autocomplete="off" value="${esc(search)}">
-      <button id="shopBtn" class="${iAmShopping ? "active" : ""}">${iAmShopping ? "✓ אני בסופר" : "🛒 אני הולך לקנות"}</button>
-    </div>`;
+    ${entries.length > 3 || search ? `<input id="searchBox" placeholder="🔍 חיפוש ברשימה" autocomplete="off" value="${esc(search)}">` : ""}`;
+    const mn = $("menuNotify"); if (mn) { mn.textContent = notifyOn ? "🔔 התראות פעילות" : "🔔 הפעל התראות"; mn.classList.toggle("on", !!notifyOn); }
+    const ms = $("menuShop"); if (ms) { ms.textContent = iAmShopping ? "✓ אני בסופר — לחצו לסיום" : "🛒 אני הולך לקנות"; ms.classList.toggle("on", !!iAmShopping); }
     if (shoppers.length) {
       html += `<div class="presence">🛒 ${shoppers.map(p => `<b>${esc(p.name)}</b> בסופר (${ago(p.at)})`).join(" · ")}</div>`;
     }
@@ -779,20 +782,15 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     $("main").innerHTML = html;
 
     const sb = $("searchBox");
-    sb.oninput = () => {
+    if (sb) sb.oninput = () => {
       search = sb.value;
       const pos = sb.selectionStart;
       render();
       const nb = $("searchBox"); nb.focus(); nb.setSelectionRange(pos, pos);
     };
-    $("shopBtn").onclick = toggleShopping;
     document.querySelectorAll("[data-list]").forEach(b => b.onclick = () => { currentList = b.dataset.list; localStorage.setItem("shopping_list", currentList); render(); });
     $("newListBtn").onclick = newList;
     $("editListBtn").onclick = editList;
-    $("marketBtn").onclick = openMarket;
-    $("barcodeBtn").onclick = startScan;
-    $("waBtn").onclick = shareWhatsApp;
-    $("notifyBtn").onclick = toggleNotify;
     document.querySelectorAll("[data-due]").forEach(b => b.onclick = () => {
       const h = history[b.dataset.due];
       addItem(b.dataset.duename, h ? { qty: h.qty, category: h.category, note: h.note, price: h.price } : {});
@@ -869,6 +867,15 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
 
   // ---------- Receipts ----------
   function setView(v) { view = v; render(); window.scrollTo(0, 0); }
+  const closeDrawer = () => $("drawerWrap").classList.remove("open");
+  $("menuBtn").onclick = () => $("drawerWrap").classList.add("open");
+  $("menuClose").onclick = closeDrawer;
+  $("drawerWrap").onclick = e => { if (e.target === $("drawerWrap")) closeDrawer(); };
+  $("menuShop").onclick = () => { closeDrawer(); toggleShopping(); };
+  $("menuMarket").onclick = () => { closeDrawer(); openMarket(); };
+  $("menuBarcode").onclick = () => { closeDrawer(); startScan(); };
+  $("menuWa").onclick = () => { closeDrawer(); shareWhatsApp(); };
+  $("menuNotify").onclick = () => { closeDrawer(); toggleNotify(); };
   $("tabList").onclick = () => setView("list");
   $("tabReceipts").onclick = () => setView("receipts");
   $("receiptBtn").onclick = () => { setView("receipts"); $("receiptCamera").click(); };
