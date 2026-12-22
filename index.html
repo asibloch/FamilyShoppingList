@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="קניות">
 <script>
-(function(){var t=localStorage.getItem('shopping_theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;})();
+(function(){var t=localStorage.getItem('shopping_theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;var c=localStorage.getItem('shopping_app_color');if(c&&/^#[0-9a-fA-F]{6}$/.test(c))document.documentElement.style.setProperty('--green',c);})();
 </script>
 <style>
   :root{--bg:#f4f7f6;--card:#fff;--text:#17352a;--muted:#7a9489;--cat:#5b7a6e;--border:#cfe6dc;--soft:#eef5f2;--input:#fbfdfc;--green:#2bc48a;--green-dark:#1a7f5a;--urgent-bg:#fff1f0;--urgent-border:#e05252;--shadow:0 1px 3px rgba(0,0,0,.06)}
@@ -65,6 +65,18 @@
   .chips{display:flex;gap:7px;overflow-x:auto;padding:3px 2px 8px;scrollbar-width:none;-webkit-mask-image:linear-gradient(to left,transparent,#000 28px);mask-image:linear-gradient(to left,transparent,#000 28px)}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:0 0 auto;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:99px;padding:7px 13px;font-size:15px;cursor:pointer}
+  .chip.ranout{border-color:var(--urgent-border);background:var(--urgent-bg)}
+  .chip.onlist{opacity:.45}
+  .ranoutlabel{font-size:13px;font-weight:700;color:var(--urgent-border);margin:2px 4px 0}
+  #suggestRow{display:none;gap:6px;overflow-x:auto;padding:7px 2px 1px;scrollbar-width:none}
+  #suggestRow::-webkit-scrollbar{display:none}
+  #suggestRow.open{display:flex}
+  .suggestchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--green);background:var(--soft);color:var(--text);border-radius:99px;padding:6px 12px;font-size:15px;cursor:pointer;min-height:36px}
+  .suggestchip .catdot{width:11px;height:11px;border:none;box-shadow:none}
+  .suggestchip small{color:var(--muted);font-size:12px}
+  .themepreview{height:44px;border-radius:12px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;margin:4px 0 10px}
+  .themeswatches{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
+  .themeswatches .swatch{width:44px;height:44px}
   #fab{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:20px;width:66px;height:66px;border-radius:50%;border:none;background:var(--green);color:#fff;font-size:38px;line-height:1;font-weight:400;cursor:pointer;z-index:7;box-shadow:0 6px 20px rgba(0,0,0,.28);display:none;align-items:center;justify-content:center}
   #fab:active{transform:scale(.94)}
   #addOverlay{z-index:8}
@@ -262,6 +274,7 @@
   <button class="menubtn" id="menuJoin">🔑 הצטרף לרשימה קיימת</button>
   <button class="menubtn" id="menuUsers">👥 משתמשים</button>
   <button class="menubtn" id="menuCatColors">🎨 צבעי קטגוריות</button>
+  <button class="menubtn" id="menuAppColor">🎨 צבע האפליקציה</button>
   <button class="menubtn" id="menuNotify">🔔 הפעל התראות</button>
   <button class="menubtn" id="menuClose">✕ סגירה</button>
 </div></div>
@@ -275,6 +288,7 @@
       <input id="itemName" placeholder="למשל: חלב, או שלוש חבילות ביצים" autocomplete="off">
       <button type="button" id="micBtn" aria-label="הוספה בקול" title="הוספה בקול">🎤</button>
     </div>
+    <div id="suggestRow" aria-label="הצעות"></div>
     <div class="catrow" id="catRow">
       <span class="catdot static" id="catDot"></span>
       <label for="itemCat">קטגוריה</label>
@@ -347,11 +361,34 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => "₪" + (Math.round(n * 100) / 100).toLocaleString("he-IL", { maximumFractionDigits: 2 });
 
+// App theme color (family-wide, settings/themeColor; cached locally for instant paint)
+const APP_COLOR_DEFAULT = "#2bc48a";
+const APP_PALETTE = ["#2bc48a","#156f4c","#0e9594","#2f6fd0","#7b5cc9","#d94f8e","#d64545","#e06f1f","#8a5a2b","#455a64"];
+// THEME_LOGIC_START
+function shadeColor(hex, amt) { // amt -1..1: negative darken, positive lighten
+  const n = parseInt(hex.slice(1), 16);
+  const ch = [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => {
+    const t = amt < 0 ? v * (1 + amt) : v + (255 - v) * amt;
+    return Math.max(0, Math.min(255, Math.round(t)));
+  });
+  return "#" + ch.map(v => v.toString(16).padStart(2, "0")).join("");
+}
+function validAppColor(c) { return (typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c)) ? c.toLowerCase() : null; }
+// THEME_LOGIC_END
+let appColor = validAppColor(localStorage.getItem("shopping_app_color")) || APP_COLOR_DEFAULT;
+function applyAppColor(color) {
+  appColor = validAppColor(color) || APP_COLOR_DEFAULT;
+  const dark = document.documentElement.dataset.theme === "dark";
+  document.documentElement.style.setProperty("--green", appColor);
+  document.documentElement.style.setProperty("--green-dark", shadeColor(appColor, dark ? 0.45 : -0.32));
+  $("themeColor").content = appColor;
+  try { localStorage.setItem("shopping_app_color", appColor); } catch {}
+}
 // Night mode toggle (default from prefers-color-scheme, set in head)
 function paintThemeBtn() {
   const dark = document.documentElement.dataset.theme === "dark";
   $("themeBtn").textContent = dark ? "☀️" : "🌙";
-  $("themeColor").content = dark ? "#101613" : "#2bc48a";
+  applyAppColor(appColor); // re-derive --green-dark for light/dark + meta theme-color
 }
 paintThemeBtn();
 $("themeBtn").onclick = () => {
@@ -447,6 +484,32 @@ function detectCategory(name, memory){
   return best ? best.cat : null;
 }
 // CAT_DETECT_END
+
+// SUGGEST_LOGIC_START
+// entries: [{name, category, qty, count, lastAt}] merged from history/receipts/catMemory/staples.
+// Returns up to `limit` suggestions for a Hebrew prefix/substring query, best first.
+function suggestFromSources(query, entries, limit) {
+  const q = normCatText(query);
+  if (q.length < 2) return [];
+  const byKey = new Map();
+  for (const e of entries || []) {
+    if (!e?.name) continue;
+    const nn = normCatText(e.name);
+    if (!nn || nn === q || nn.length > 40) continue;
+    const words = nn.split(" ");
+    let match = 0;
+    if (nn.startsWith(q)) match = 100;
+    else if (words.some(w => w.startsWith(q))) match = 70;
+    else if (nn.includes(q)) match = 40;
+    if (!match) continue;
+    const score = match + Math.min(20, (e.count || 0) * 2) + (e.lastAt ? Math.max(0, 10 - (Date.now() - e.lastAt) / 86400000 / 30) : 0);
+    const prev = byKey.get(nn);
+    if (!prev || score > prev.score) byKey.set(nn, { name: e.name, category: e.category || null, qty: e.qty || "", score });
+    else { if (!prev.category && e.category) prev.category = e.category; if (!prev.qty && e.qty) prev.qty = e.qty; }
+  }
+  return [...byKey.values()].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "he")).slice(0, limit || 5);
+}
+// SUGGEST_LOGIC_END
 
 // RECEIPT_PARSER_START
 function parseReceiptText(text) {
@@ -981,6 +1044,7 @@ function start() {
     document.title = appTitle;
     const mrn = $("menuRoomName"); if (mrn) mrn.textContent = "הרשימה של: " + appTitle;
     catColors = (st.catColors && typeof st.catColors === "object") ? st.catColors : {};
+    applyAppColor(validAppColor(st.themeColor) || APP_COLOR_DEFAULT);
     paintCatPill();
     if (knownItemIds) { render(); renderMarket(); }
   });
@@ -1041,9 +1105,35 @@ function start() {
     catSelect.value = detected || "אחר";
     paintCatPill();
     $("addOverlay").style.display = "flex";
+    renderSuggestions();
     setTimeout(() => $("itemName").focus(), 60);
   }
-  function closeAddSheet() { $("addOverlay").style.display = "none"; }
+  function closeAddSheet() { $("addOverlay").style.display = "none"; hideSuggestions(); }
+  function hideSuggestions() { const r = $("suggestRow"); r.classList.remove("open"); r.innerHTML = ""; }
+  function renderSuggestions() {
+    const v = $("itemName").value.trim();
+    const row = $("suggestRow");
+    if (normCatText(v).length < 2) return hideSuggestions();
+    const openNames = new Set(Object.values(items).filter(i => !i.bought && itemListId(i) === currentList).map(i => normCatText(i.name)));
+    const entries = [];
+    Object.values(history).forEach(h => h?.name && entries.push({ name: h.name, category: h.category, qty: h.qty, count: h.count, lastAt: h.lastAt }));
+    Object.values(receipts).forEach(r => (r.items || []).forEach(i => i?.name && entries.push({ name: i.name, category: detectCategory(i.name, catMemory), qty: i.qty ? String(i.qty) : "", lastAt: r.date || r.createdAt })));
+    Object.values(catMemory).forEach(m => m?.name && entries.push({ name: m.name, category: m.category }));
+    STAPLES.forEach(s2 => entries.push({ name: s2, category: detectCategory(s2, catMemory) }));
+    const sugg = suggestFromSources(v, entries.filter(e => !openNames.has(normCatText(e.name))), 5);
+    if (!sugg.length) return hideSuggestions();
+    row.innerHTML = sugg.map((g, idx) => `<button type="button" class="suggestchip" data-suggest="${idx}"><span class="catdot static" style="background:${catColor(g.category || detectCategory(g.name, catMemory) || "אחר")}"></span>${esc(g.name)}${g.qty ? `<small>×${esc(g.qty)}</small>` : ""}</button>`).join("");
+    row.classList.add("open");
+    row.querySelectorAll("[data-suggest]").forEach(b => b.onclick = () => {
+      const g = sugg[+b.dataset.suggest]; if (!g) return;
+      $("itemName").value = g.name;
+      if (g.qty) $("itemQty").value = g.qty;
+      const cat = g.category || detectCategory(g.name, catMemory);
+      if (cat) { catSelect.value = cat; catManual = true; paintCatPill(true); }
+      hideSuggestions();
+      $("itemName").focus();
+    });
+  }
   $("fab").onclick = () => ensureName(openAddSheet);
   $("addCancel").onclick = closeAddSheet;
   $("addOverlay").onclick = e => { if (e.target === $("addOverlay")) closeAddSheet(); };
@@ -1106,6 +1196,7 @@ function start() {
   $("itemName").addEventListener("change", normalizeAddFields);
   catSelect.addEventListener("change", () => { catManual = true; paintCatPill(); });
   $("itemName").addEventListener("input", () => {
+    renderSuggestions();
     const v = $("itemName").value.trim();
     if (!v) { catManual = false; return; }
     if (catManual) return;
@@ -1402,6 +1493,11 @@ function start() {
         <div class="chips">${due.map(d => `<button class="chip duechip" data-due="${esc(d.key)}" data-duename="${esc(d.name)}">+ ${esc(d.name)} (כל ~${d.avg} ימים)</button>`).join("")}</div>`;
     }
     html += `<div class="chips">${STAPLES.map(s => `<button class="chip" data-staple="${esc(s)}">+ ${esc(s)}</button>`).join("")}</div>`;
+    if (!q) {
+      const openSet = new Set(open.map(i => histKey(i.name)));
+      html += `<div class="ranoutlabel">⚠️ נגמר בבית? לחיצה מוסיפה בדחיפות 🔥</div>
+        <div class="chips">${STAPLES.map(s => `<button class="chip ranout ${openSet.has(histKey(s)) ? "onlist" : ""}" data-ranout="${esc(s)}">${openSet.has(histKey(s)) ? "✓" : "⚠️"} ${esc(s)}</button>`).join("")}</div>`;
+    }
     if (!entries.length) html += `<div class="empty">🛒<br>אין פריטים עדיין<br><span style="font-size:14px">לחצו על ➕ כדי להוסיף את הפריט הראשון</span></div>`;
     else if (q && !openShown.length && !boughtShown.length) html += `<div class="empty">לא נמצא ״${esc(search)}״</div>`;
 
@@ -1447,6 +1543,16 @@ function start() {
       addItem(b.dataset.duename, h ? { qty: h.qty, category: h.category, note: h.note, price: h.price } : {});
     });
     document.querySelectorAll("[data-staple]").forEach(b => b.onclick = () => addItem(b.dataset.staple, {}));
+    document.querySelectorAll("[data-ranout]").forEach(b => b.onclick = () => ranOut(b.dataset.ranout));
+    function ranOut(name) {
+      const already = Object.values(items).some(i => !i.bought && itemListId(i) === currentList && histKey(i.name) === histKey(name));
+      if (already) { showToast(`כבר ברשימה: ${name} ✓`); return; }
+      const h = history[histKey(name)];
+      ensureName(() => {
+        addItem(name, { urgent: true, qty: h?.qty || "", category: h?.category, note: h?.note, price: h?.price });
+        showToast(`⚠️ נוסף בדחיפות: ${name} 🔥`);
+      });
+    }
     document.querySelectorAll("[data-history]").forEach(b => b.onclick = () => {
       const h = history[b.dataset.history]; if (!h) return;
       addItem(h.name, { qty: h.qty, category: h.category, note: h.note, price: h.price });
@@ -1557,6 +1663,29 @@ function start() {
   $("menuNotify").onclick = () => { closeDrawer(); toggleNotify(); };
   $("menuUsers").onclick = () => { closeDrawer(); showUsers(); };
   $("menuCatColors").onclick = () => { closeDrawer(); showCatColors(); };
+  $("menuAppColor").onclick = () => { closeDrawer(); showAppColor(); };
+  function showAppColor() {
+    const rowsHtml = () => `<div class="themepreview">🛒 ${esc(appTitle)}</div>
+      <div class="themeswatches">${APP_PALETTE.map(col => `<button type="button" class="swatch ${appColor === col ? "sel" : ""}" data-appcolor="${col}" style="background:${col}" aria-label="צבע אפליקציה ${col}"></button>`).join("")}</div>
+      <button type="button" class="bigbtn alt" id="appColorReset">↩️ חזרה לירוק ברירת המחדל</button>`;
+    openSheet("🎨 צבע האפליקציה", `<p style="color:var(--muted);margin:0 0 6px">בחרו צבע ראשי לכותרת ולכפתורים — זה נשמר וכל המשפחה רואה אותו צבע.</p>
+      <div id="appColorRows">${rowsHtml()}</div>`, () => true);
+    $("sheetSave").textContent = "סגירה";
+    const bind = () => {
+      document.querySelectorAll("[data-appcolor]").forEach(b => b.onclick = () => {
+        applyAppColor(b.dataset.appcolor);
+        set(ref(db, `lists/${room}/settings/themeColor`), appColor);
+        $("appColorRows").innerHTML = rowsHtml(); bind();
+      });
+      $("appColorReset").onclick = () => {
+        applyAppColor(APP_COLOR_DEFAULT);
+        remove(ref(db, `lists/${room}/settings/themeColor`));
+        $("appColorRows").innerHTML = rowsHtml(); bind();
+        showToast("הצבע חזר לירוק ברירת המחדל 🎨");
+      };
+    };
+    bind();
+  }
   function showCatColors(focusCat) {
     const rowsHtml = () => CATEGORIES.map(cat => `<div class="catcolorrow" ${cat === focusCat ? 'id="catColorFocus"' : ""}>
       <div class="cchead">${catDotHtml(cat, false)}${esc(cat)}</div>
