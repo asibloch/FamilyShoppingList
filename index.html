@@ -85,6 +85,33 @@
   .ghost{background:var(--soft);color:var(--text)}
   .setup{background:var(--card);border-radius:16px;padding:20px 18px;line-height:1.65;font-size:15px;box-shadow:var(--shadow)}
   .setup ol{padding-right:20px}
+  .tabs{display:flex;gap:8px;margin-top:12px}
+  .tabs button{flex:1;border:none;border-radius:12px;padding:13px;font-size:17px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.25);color:#fff;min-height:52px}
+  .tabs button.active{background:#fff;color:var(--green-dark)}
+  #receiptBtn{background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:99px;width:44px;height:44px;font-size:20px;cursor:pointer;flex:0 0 auto}
+  .bigbtn{display:block;width:100%;border:none;border-radius:14px;padding:16px;font-size:18px;font-weight:700;cursor:pointer;background:var(--green);color:#fff;margin:8px 0;min-height:56px}
+  .bigbtn.alt{background:var(--soft);color:var(--text);border:1px solid var(--border)}
+  .rcard{background:var(--card);border-radius:14px;padding:14px;margin:8px 0;box-shadow:var(--shadow);cursor:pointer}
+  .rcard .rtop{display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .rcard .rstore{font-size:18px;font-weight:700}
+  .rcard .rtotal{font-size:19px;font-weight:800;color:var(--green-dark);white-space:nowrap}
+  .ritems{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+  .ritem{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--border);font-size:15px}
+  .ritem:last-child{border-bottom:none}
+  .ritem .rmeta{color:var(--muted);font-size:13px}
+  .rthumb{max-width:120px;border-radius:10px;margin-top:10px}
+  .monthtotal{background:var(--card);border-radius:14px;padding:14px;text-align:center;box-shadow:var(--shadow);margin:8px 0;color:var(--cat);font-size:15px}
+  .monthtotal b{display:block;font-size:24px;color:var(--text)}
+  .revrow{background:var(--card);border-radius:14px;padding:12px;margin:8px 0;box-shadow:var(--shadow)}
+  .revrow input{border:1px solid var(--border);border-radius:10px;padding:11px;font-size:16px;background:var(--input);color:var(--text);width:100%}
+  .revgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .revgrid label{font-size:12px;color:var(--cat);display:block;margin-bottom:3px}
+  .revname{display:flex;gap:8px}.revname input{flex:1;min-width:0}
+  .field{margin:10px 0}.field label{font-size:13px;color:var(--cat);display:block;margin-bottom:4px}
+  .field input{width:100%;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;background:var(--input);color:var(--text)}
+  .ocrprog{height:14px;background:var(--soft);border-radius:99px;overflow:hidden;margin:16px 0}
+  .ocrprog>div{height:100%;background:var(--green);width:0;transition:width .3s}
+  .warn{background:var(--urgent-bg);border:1px solid var(--urgent-border);border-radius:12px;padding:12px;margin:10px 0;font-size:15px}
   .offline{background:#b3261e;color:#fff;text-align:center;font-size:13px;padding:6px;display:none}
 
   @media (max-width:600px){
@@ -123,10 +150,11 @@
 <header>
   <div class="titlerow">
     <h1>🛒 רשימת קניות משפחתית</h1>
-    <button id="themeBtn" aria-label="מצב לילה">🌙</button>
+    <span style="display:flex;gap:8px"><button id="receiptBtn" aria-label="צלם קבלה">🧾</button><button id="themeBtn" aria-label="מצב לילה">🌙</button></span>
   </div>
   <div class="sub" id="statusLine">מתחבר…</div>
   <div class="bar"><div id="progress"></div></div>
+  <nav class="tabs"><button id="tabList" class="active">🛒 רשימה</button><button id="tabReceipts">🧾 קבלות</button></nav>
 </header>
 <div class="offline" id="offlineBanner">אין חיבור לאינטרנט — השינויים יסונכרנו כשיחזור</div>
 <main id="main"></main>
@@ -150,6 +178,8 @@
   </div>
 </div>
 
+<input type="file" id="receiptCamera" accept="image/*" capture="environment" hidden>
+<input type="file" id="receiptGallery" accept="image/*" hidden>
 <div class="toast" id="toast"><span id="toastText"></span><button id="toastUndo">בטל מחיקה</button></div>
 
 <div class="overlay" id="overlay">
@@ -217,6 +247,74 @@ function stepQty(input, delta) {
   input.value = n === 0 ? "" : (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100)) + (m[2] ? " " + m[2] : "");
 }
 
+
+// RECEIPT_PARSER_START
+function parseReceiptText(text) {
+  const CHAINS = ["שופרסל","רמי לוי","יוחנן","אושר עד","ויקטורי","מגה","קרפור","טיב טעם","חצי חינם","מחסני השוק","סופר פארם","AM:PM","סטופ מרקט","קשת טעמים","פרשמרקט","יינות ביתן","זול ובגדול"];
+  const SKIP = /סה["״']?כ|סך הכל|לתשלום|מע["״']?מ|מזומן|אשראי|עודף|תודה|חשבונית|קבלה מס|טלפון|ח\.?פ\.?|עוסק|כרטיס|אישור|תשלום|פריטים|קופה|מוכר|סניף|כתובת|רחוב|www\.|http|נקודות|יתרה|שובר|זיכוי(?!.*-)/;
+  const num = v => parseFloat(String(v).replace(",", "."));
+  const lines = String(text || "").split(/\r?\n/).map(l => l.replace(/[₪|]/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
+  let store = "", date = null, total = null;
+  for (const l of lines.slice(0, 8)) { const c = CHAINS.find(c => l.includes(c)); if (c) { store = c; break; } }
+  if (!store) { const l = lines.find(l => /[א-ת]{3,}/.test(l) && !/\d+[.,]\d{2}/.test(l)); if (l) store = l.slice(0, 40); }
+  const dm = String(text).match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);
+  if (dm) { let y = +dm[3]; if (y < 100) y += 2000; const d = new Date(y, +dm[2] - 1, +dm[1]); if (!isNaN(d)) date = d.getTime(); }
+  const items = [];
+  let pendingSku = "", pendingName = "";
+  for (let raw of lines) {
+    let line = raw;
+    const isTotal = /סה["״']?כ|סך הכל|לתשלום/.test(line);
+    const pricesAll = [...line.matchAll(/-?\d+[.,]\d{2}\b/g)].map(m => num(m[0]));
+    if (isTotal) { if (pricesAll.length) total = pricesAll[pricesAll.length - 1]; continue; }
+    const discount = /הנחה|מבצע/.test(line) && pricesAll.length;
+    if (SKIP.test(line) && !discount) continue;
+    if (/^\d{1,2}:\d{2}/.test(line) || /^\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}/.test(line)) continue;
+    let sku = "";
+    const skuM = line.match(/\b(\d{8,14})\b/);
+    if (skuM) { sku = skuM[1]; line = line.replace(skuM[0], " "); }
+    if (!/[א-תA-Za-z]/.test(line) && !pricesAll.length) { if (sku) pendingSku = sku; continue; }
+    let qty = null, unitPrice = null;
+    const qm = line.match(/(\d+(?:[.,]\d+)?)\s*(?:יח'?|ק"?ג|גרם|ליטר)?\s*[xX×]\s*(-?\d+[.,]\d{2})/);
+    if (qm) { qty = num(qm[1]); unitPrice = num(qm[2]); line = line.replace(qm[0], " "); }
+    const prices = [...line.matchAll(/-?\d+[.,]\d{2}\b/g)].map(m => num(m[0]));
+    let lineTotal = null;
+    if (prices.length) lineTotal = prices[prices.length - 1];
+    if (prices.length > 1 && unitPrice == null) unitPrice = prices[prices.length - 2];
+    let name = line.replace(/-?\d+[.,]\d{2}\b/g, " ")
+      .replace(/\b\d{5,7}\b/g, " ")               // internal מק"ט short codes
+      .replace(/מק["״']?ט/g, " ").replace(/[*:;_~#]+/g, " ")
+      .replace(/\s+/g, " ").trim().replace(/^[-–.,]+|[-–.,]+$/g, "").trim();
+    const hasName = /[א-תA-Za-z]{2,}/.test(name);
+    if (!hasName) {
+      // price-only line after a name-only line completes that item
+      if (pendingName && lineTotal != null && qty == null) {
+        items.push({ name: pendingName, qty: 1, unitPrice: lineTotal, total: lineTotal, sku: sku || pendingSku || "" });
+        pendingName = ""; pendingSku = "";
+      }
+      // qty x price / price-only line: attach to previous item
+      else if (items.length && (qty != null || lineTotal != null)) {
+        const prev = items[items.length - 1];
+        if (qty != null) { prev.qty = qty; prev.unitPrice = unitPrice; if (prev.total == null) prev.total = Math.round(qty * unitPrice * 100) / 100; }
+        else if (prev.total == null) prev.total = lineTotal;
+        if (sku && !prev.sku) prev.sku = sku;
+      } else if (sku) pendingSku = sku;
+      continue;
+    }
+    if (lineTotal == null && unitPrice == null) { pendingName = name; if (sku) pendingSku = sku; continue; }
+    if (pendingName && name.length < 3) name = pendingName;
+    pendingName = "";
+    if (qty == null) qty = 1;
+    if (lineTotal == null) lineTotal = Math.round(qty * unitPrice * 100) / 100;
+    if (unitPrice == null) unitPrice = qty ? Math.round(lineTotal / qty * 100) / 100 : lineTotal;
+    if (discount && lineTotal > 0) lineTotal = -lineTotal;
+    items.push({ name, qty, unitPrice, total: lineTotal, sku: sku || pendingSku || "" });
+    pendingSku = "";
+  }
+  if (total == null && items.length) total = Math.round(items.reduce((s, i) => s + i.total, 0) * 100) / 100;
+  return { store, date, total, items };
+}
+// RECEIPT_PARSER_END
+
 function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   const room = new URLSearchParams(location.search).get("r") || window.DEFAULT_ROOM || "family";
   const app = initializeApp(cfg);
@@ -224,6 +322,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   const itemsRef = ref(db, `lists/${room}/items`);
   const historyRef = ref(db, `lists/${room}/history`);
   const presenceRef = ref(db, `lists/${room}/presence`);
+  const receiptsRef = ref(db, `lists/${room}/receipts`);
 
   let myName = localStorage.getItem("shopping_name") || "";
   let items = {};
@@ -232,6 +331,10 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   let search = "";
   let urgentOn = false;
   let lastDeleted = null;
+  let receipts = {};
+  let view = "list";
+  let expandedReceipt = null;
+  let review = null;
 
   const catSelect = $("itemCat");
   catSelect.innerHTML = CATEGORIES.map(c => `<option>${c}</option>`).join("");
@@ -246,7 +349,8 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   });
   onValue(historyRef, snap => { history = snap.val() || {}; render(); });
   onValue(presenceRef, snap => { presence = snap.val() || {}; render(); });
-  setInterval(() => { if (document.activeElement?.id !== "searchBox") render(); }, 60000); // refresh "בסופר לפני X דק׳" + expiry
+  onValue(receiptsRef, snap => { receipts = snap.val() || {}; render(); });
+  setInterval(() => { if (view === "list" && document.activeElement?.id !== "searchBox") render(); }, 60000); // refresh "בסופר לפני X דק׳" + expiry
 
   function ensureName(cb) {
     if (myName) return cb();
@@ -324,6 +428,15 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   }
 
   function render() {
+    $("tabList").classList.toggle("active", view === "list");
+    $("tabReceipts").classList.toggle("active", view !== "list");
+    $("addbar").style.display = view === "list" ? "" : "none";
+    document.body.style.paddingBottom = view === "list" ? "" : "30px";
+    if (view === "list") renderList();
+    else if (view === "receipts") renderReceipts();
+    // review/ocr views render themselves; Firebase updates must not wipe edits
+  }
+  function renderList() {
     const entries = Object.entries(items).map(([id, v]) => ({ id, ...v }));
     const open = entries.filter(i => !i.bought);
     const bought = entries.filter(i => i.bought);
@@ -464,6 +577,180 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
     if (lastDeleted) update(ref(db, `lists/${room}/items/${lastDeleted.id}`), lastDeleted.data);
     $("toast").style.display = "none"; lastDeleted = null;
   };
+
+
+  // ---------- Receipts ----------
+  function setView(v) { view = v; render(); window.scrollTo(0, 0); }
+  $("tabList").onclick = () => setView("list");
+  $("tabReceipts").onclick = () => setView("receipts");
+  $("receiptBtn").onclick = () => { setView("receipts"); $("receiptCamera").click(); };
+  $("receiptCamera").onchange = e => { if (e.target.files[0]) scanReceipt(e.target.files[0]); e.target.value = ""; };
+  $("receiptGallery").onchange = e => { if (e.target.files[0]) scanReceipt(e.target.files[0]); e.target.value = ""; };
+
+  const fmtDate = ts => new Date(ts).toLocaleDateString("he-IL", { day: "2-digit", month: "2-digit", year: "numeric" });
+  const dateInputVal = ts => { const d = new Date(ts || Date.now()); return d.toISOString().slice(0, 10); };
+
+  function renderReceipts() {
+    const list = Object.entries(receipts).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.date || 0) - (a.date || 0));
+    $("statusLine").textContent = list.length ? `${list.length} קבלות שמורות` : "עוד אין קבלות — צלמו את הראשונה";
+    $("progress").style.width = "0";
+    const now = new Date();
+    const monthSum = list.filter(r => { const d = new Date(r.date || 0); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); })
+      .reduce((s, r) => s + (r.total || 0), 0);
+    let html = `<button class="bigbtn" id="scanBtn">📷 צלם קבלה</button>
+      <button class="bigbtn alt" id="galleryBtn">🖼️ בחר תמונה מהגלריה</button>
+      <button class="bigbtn alt" id="manualBtn">✏️ הזנה ידנית</button>
+      <div class="monthtotal">סך הקבלות החודש (${now.toLocaleDateString("he-IL", { month: "long" })})<b>${money(monthSum)}</b></div>`;
+    if (!list.length) html += `<div class="empty">🧾<br>אין קבלות עדיין</div>`;
+    html += list.map(r => {
+      const open = expandedReceipt === r.id;
+      return `<div class="rcard" data-receipt="${r.id}">
+        <div class="rtop"><div><div class="rstore">${esc(r.store || "קבלה")}</div>
+        <div class="meta">${fmtDate(r.date || r.createdAt || Date.now())}${r.addedBy ? " · " + esc(r.addedBy) : ""} · ${(r.items || []).length} פריטים</div></div>
+        <div class="rtotal">${money(r.total || 0)}</div></div>
+        ${open ? `<div class="ritems">${(r.items || []).map(i => `<div class="ritem">
+            <div>${esc(i.name)}<div class="rmeta">${[i.sku ? "מק״ט " + esc(i.sku) : "", i.qty != null ? "כמות " + i.qty : "", i.unitPrice != null ? money(i.unitPrice) + " ליחידה" : ""].filter(Boolean).join(" · ")}</div></div>
+            <b>${money(i.total || 0)}</b></div>`).join("")}
+          ${r.thumb ? `<img class="rthumb" src="${r.thumb}" alt="קבלה">` : ""}
+          <button class="clearbtn" data-delreceipt="${r.id}">🗑️ מחק קבלה</button></div>` : ""}
+      </div>`;
+    }).join("");
+    $("main").innerHTML = html;
+    $("scanBtn").onclick = () => $("receiptCamera").click();
+    $("galleryBtn").onclick = () => $("receiptGallery").click();
+    $("manualBtn").onclick = () => openReview({ store: "", date: Date.now(), total: null, items: [{ name: "", qty: 1, unitPrice: null, total: null, sku: "" }] }, null);
+    document.querySelectorAll("[data-receipt]").forEach(c => c.onclick = e => {
+      if (e.target.closest("[data-delreceipt]")) return;
+      expandedReceipt = expandedReceipt === c.dataset.receipt ? null : c.dataset.receipt;
+      renderReceipts();
+    });
+    document.querySelectorAll("[data-delreceipt]").forEach(b => b.onclick = () => {
+      if (confirm("למחוק את הקבלה?")) { remove(ref(db, `lists/${room}/receipts/${b.dataset.delreceipt}`)); expandedReceipt = null; }
+    });
+  }
+
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const sc = document.createElement("script");
+      sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+      sc.onload = res; sc.onerror = () => rej(new Error("load"));
+      document.head.appendChild(sc);
+    });
+  }
+
+  async function prepImage(file) {
+    const bmp = await createImageBitmap(file).catch(() => null);
+    if (!bmp) return { blob: file, thumb: null };
+    const scale = Math.min(1, 2200 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    const ctx = c.getContext("2d");
+    ctx.filter = "grayscale(1) contrast(1.25)";
+    ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.9));
+    const tc = document.createElement("canvas");
+    const ts = Math.min(1, 320 / Math.max(bmp.width, bmp.height));
+    tc.width = Math.round(bmp.width * ts); tc.height = Math.round(bmp.height * ts);
+    tc.getContext("2d").drawImage(bmp, 0, 0, tc.width, tc.height);
+    let thumb = tc.toDataURL("image/jpeg", 0.55);
+    if (thumb.length > 100 * 1024) thumb = null; // keep RTDB light
+    return { blob: blob || file, thumb };
+  }
+
+  async function scanReceipt(file) {
+    view = "ocr"; render();
+    $("statusLine").textContent = "מזהה את הקבלה…";
+    $("main").innerHTML = `<div class="setup"><h2 style="margin-top:0">🧾 קורא את הקבלה…</h2>
+      <div class="ocrprog"><div id="ocrBar"></div></div>
+      <div id="ocrMsg">טוען מנוע זיהוי (בפעם הראשונה זה לוקח קצת זמן)…</div></div>`;
+    try {
+      const [{ blob, thumb }] = await Promise.all([prepImage(file), loadTesseract()]);
+      const { data } = await window.Tesseract.recognize(blob, "heb+eng", {
+        logger: m => {
+          const bar = $("ocrBar"), msg = $("ocrMsg");
+          if (!bar) return;
+          if (m.status === "recognizing text") { bar.style.width = Math.round(m.progress * 100) + "%"; msg.textContent = `מזהה טקסט… ${Math.round(m.progress * 100)}%`; }
+          else msg.textContent = "מכין את מנוע הזיהוי…";
+        }
+      });
+      const parsed = parseReceiptText(data.text || "");
+      if (!parsed.items.length) throw new Error("empty");
+      openReview(parsed, thumb);
+    } catch (err) {
+      console.error(err);
+      view = "ocr"; render();
+      $("main").innerHTML = `<div class="setup"><h2 style="margin-top:0">לא הצלחתי לקרוא את הקבלה 😕</h2>
+        <p>טיפים: לצלם ישר מלמעלה, באור טוב, שהקבלה שטוחה וכולה בתמונה, בלי צללים.</p>
+        <button class="bigbtn" id="retryScan">📷 נסה שוב</button>
+        <button class="bigbtn alt" id="manualAfterFail">✏️ הזנה ידנית</button>
+        <button class="bigbtn alt" id="backReceipts">חזרה לקבלות</button></div>`;
+      $("retryScan").onclick = () => $("receiptCamera").click();
+      $("manualAfterFail").onclick = () => openReview({ store: "", date: Date.now(), total: null, items: [{ name: "", qty: 1, unitPrice: null, total: null, sku: "" }] }, null);
+      $("backReceipts").onclick = () => setView("receipts");
+    }
+  }
+
+  function openReview(parsed, thumb) {
+    review = { store: parsed.store || "", date: parsed.date || Date.now(), total: parsed.total,
+               items: (parsed.items || []).map(i => ({ ...i })), thumb: thumb || null };
+    view = "review"; render(); renderReview();
+    window.scrollTo(0, 0);
+  }
+
+  function collectReview() {
+    review.store = $("revStore").value.trim();
+    const dv = $("revDate").value;
+    if (dv) review.date = new Date(dv + "T12:00:00").getTime();
+    review.total = parsePrice($("revTotal").value);
+    review.items = [...document.querySelectorAll(".revrow")].map(row => {
+      const g = cls => row.querySelector("." + cls).value.trim();
+      const qty = parseFloat(g("rqty").replace(",", ".")) || 1;
+      const unitPrice = parsePrice(g("runit"));
+      let total = parsePrice(g("rtot"));
+      if (total == null && unitPrice != null) total = Math.round(qty * unitPrice * 100) / 100;
+      return { name: g("rname"), sku: g("rsku"), qty, unitPrice, total };
+    }).filter(i => i.name);
+  }
+
+  function renderReview() {
+    $("statusLine").textContent = "בדקו ותקנו לפני שמירה";
+    const sum = review.items.reduce((s, i) => s + (i.total || 0), 0);
+    $("main").innerHTML = `
+      <div class="cat" style="font-size:17px">🧾 בדיקת קבלה — תקנו מה שצריך, ואז שמרו</div>
+      <div class="field"><label>חנות</label><input id="revStore" value="${esc(review.store)}" placeholder="למשל: שופרסל"></div>
+      <div class="field"><label>תאריך</label><input id="revDate" type="date" value="${dateInputVal(review.date)}"></div>
+      ${review.items.map((i, idx) => `<div class="revrow">
+        <div class="revname"><input class="rname" value="${esc(i.name)}" placeholder="שם מוצר">
+        <button class="iconbtn" data-revdel="${idx}" aria-label="מחק שורה">🗑️</button></div>
+        <div class="revgrid">
+          <div><label>מק״ט</label><input class="rsku" value="${esc(i.sku || "")}" inputmode="numeric"></div>
+          <div><label>כמות</label><input class="rqty" value="${i.qty ?? 1}" inputmode="decimal"></div>
+          <div><label>מחיר ליחידה ₪</label><input class="runit" value="${i.unitPrice ?? ""}" inputmode="decimal"></div>
+          <div><label>סה״כ שורה ₪</label><input class="rtot" value="${i.total ?? ""}" inputmode="decimal"></div>
+        </div></div>`).join("")}
+      <button class="bigbtn alt" id="revAdd">➕ הוסף שורה</button>
+      <div class="field"><label>סה״כ קבלה ₪ (סכום השורות: ${money(sum)})</label>
+      <input id="revTotal" value="${review.total ?? ""}" inputmode="decimal"></div>
+      ${review.total != null && Math.abs(review.total - sum) > 0.05 ? `<div class="warn">⚠️ סכום השורות (${money(sum)}) שונה מסה״כ הקבלה (${money(review.total)}) — אולי שורה חסרה או נקראה לא נכון.</div>` : ""}
+      <button class="bigbtn" id="revSave">💾 שמור קבלה</button>
+      <button class="bigbtn alt" id="revCancel">ביטול</button>`;
+    document.querySelectorAll("[data-revdel]").forEach(b => b.onclick = () => { collectReview(); review.items.splice(+b.dataset.revdel, 1); renderReview(); });
+    $("revAdd").onclick = () => { collectReview(); review.items.push({ name: "", qty: 1, unitPrice: null, total: null, sku: "" }); renderReview(); };
+    $("revCancel").onclick = () => { review = null; setView("receipts"); };
+    $("revSave").onclick = () => {
+      collectReview();
+      if (!review.items.length) { alert("אין פריטים לשמירה"); return; }
+      ensureName(() => {
+        const total = review.total ?? Math.round(review.items.reduce((s, i) => s + (i.total || 0), 0) * 100) / 100;
+        const data = { date: review.date, store: review.store, items: review.items, total, addedBy: myName, createdAt: Date.now() };
+        if (review.thumb) data.thumb = review.thumb;
+        push(receiptsRef, data);
+        review = null;
+        setView("receipts");
+      });
+    };
+  }
 
   let sheetSaveFn = null;
   function openSheet(title, bodyHtml, onSave) {
