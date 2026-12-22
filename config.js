@@ -1,17 +1,11 @@
-// ===== הגדרות Firebase — למלא פעם אחת =====
-// אסי: אחרי יצירת פרויקט Firebase, שלח ל-Muse את ה-firebaseConfig
-// שמופיע במסך ההגדרות של האפליקציה ב-Firebase, ו-Muse ימלא כאן.
-// (המפתחות האלה אינם סודיים — הם מזהים את הפרויקט; ההגנה היא בכללי האבטחה.)
+// Firebase config for family-shopping (filled 2026-12-22). Keys identify the project; protection is in database rules + room code.
 window.FIREBASE_CONFIG = {
-  apiKey: "PASTE_API_KEY_HERE",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://PASTE_PROJECT_ID-default-rtdb.firebaseio.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyA8j5JpxgvOl6-WXLW5CxKP81YJka60ZpA",
+  authDomain: "family-shopping-e28e2.firebaseapp.com",
+  databaseURL: "https://family-shopping-e28e2-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "family-shopping-e28e2",
+  storageBucket: "family-shopping-e28e2.firebasestorage.app",
+  messagingSenderId: "584315429027",
+  appId: "1:584315429027:web:a7eeb03b341f9fa7ec5f16"
 };
-
-// קוד הרשימה המשפחתית — חלק מהכתובת שמשתפים. קשה לניחוש בכוונה.
-// הקישור למשפחה יהיה:  https://asibloch.github.io/FamilyShoppingList/?r=yk83VkmaAbvp
 window.DEFAULT_ROOM = "yk83VkmaAbvp";
