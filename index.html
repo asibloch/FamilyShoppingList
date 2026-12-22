@@ -299,8 +299,13 @@
   </div>
 </div>
 
-<script src="config.js?v=4"></script>
-<script>window.__bootTimer=setTimeout(function(){var el=document.getElementById('statusLine');if(el&&!window.__booted){el.innerHTML='הטעינה נתקעה. <button onclick="location.reload(true)" style="font:inherit;color:#fff;font-weight:700;background:none;border:none;text-decoration:underline">נסו לרענן</button> או פתחו את הקישור ב־Chrome'}},8000)</script>
+<script src="config.js?v=5"></script>
+<script>
+window.__showBootError=function(msg){if(window.__dataReady)return;var el=document.getElementById('statusLine');if(el)el.textContent=msg||'משהו השתבש בטעינה';var m=document.getElementById('main');if(m&&!m.innerHTML.trim())m.innerHTML='<div style="padding:28px 20px;text-align:center;line-height:1.7"><div style="font-size:44px">🛒</div><p style="font-size:18px;font-weight:700;margin:8px 0">האפליקציה לא הצליחה להיטען</p><p style="color:var(--muted,#666);margin:0 0 16px">בדקו חיבור לאינטרנט ונסו שוב. אם זה חוזר, סגרו לגמרי ופתחו מחדש.</p><button onclick="location.reload()" style="font:inherit;font-size:17px;font-weight:700;padding:13px 30px;border:none;border-radius:14px;background:#2bc48a;color:#fff">🔄 נסו שוב</button></div>'};
+window.addEventListener('error',function(e){if(!window.__dataReady){console.error(e.error||e.message);window.__showBootError('שגיאה בטעינת האפליקציה')}});
+window.addEventListener('unhandledrejection',function(e){if(!window.__dataReady)console.error(e.reason)});
+window.__bootTimer=setTimeout(function(){if(!window.__dataReady)window.__showBootError('החיבור לוקח זמן — בדקו אינטרנט ונסו שוב')},10000);
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getDatabase, ref, push, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
@@ -342,7 +347,9 @@ if (configMissing) {
     </ol>
   </div>`;
 } else {
-  start();
+  window.__dataReady = false; // start() is invoked at the END of this module,
+  // after all const declarations below are initialized (calling it here
+  // crashed on ROOM_RE TDZ and blanked the app).
 }
 
 function stepQty(input, delta) {
@@ -763,7 +770,7 @@ function showShareSheet(code, title) {
 }
 
 function renderLanding(db, forceNew) {
-  window.__booted = true; clearTimeout(window.__bootTimer);
+  window.__dataReady = true; clearTimeout(window.__bootTimer);
   document.querySelector(".tabs").style.display = "none";
   document.getElementById("menuBtn").style.display = "none";
   document.getElementById("statusLine").textContent = "רשימת קניות משותפת למשפחה — בזמן אמת";
@@ -846,7 +853,7 @@ function renderLanding(db, forceNew) {
   };
 }
 
-function start() { window.__booted=true; clearTimeout(window.__bootTimer);
+function start() {
   const resolved = resolveRoom(location.search, localStorage.getItem("shopping_room"));
   const app = initializeApp(cfg);
   const db = getDatabase(app);
@@ -1079,6 +1086,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   }
 
   function render() {
+    if (!window.__dataReady) { window.__dataReady = true; clearTimeout(window.__bootTimer); }
     $("tabList").classList.toggle("active", view === "list" || view.startsWith("fridge") || view.startsWith("wa") || view === "voice");
     $("tabReceipts").classList.toggle("active", view === "receipts" || view === "review" || view === "ocr");
     $("fab").style.display = view === "list" ? "flex" : "none";
@@ -1948,6 +1956,14 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   $("sheetCancel").onclick = () => $("overlay").style.display = "none";
   $("overlay").onclick = e => { if (e.target === $("overlay")) $("overlay").style.display = "none"; };
   $("sheetSave").onclick = () => { if (sheetSaveFn && sheetSaveFn() !== false) $("overlay").style.display = "none"; };
+}
+
+// Boot LAST: every const/function above is initialized by now.
+if (!configMissing) {
+  try { start(); }
+  catch (err) { console.error(err); window.__showBootError && window.__showBootError("שגיאה בטעינת האפליקציה"); }
+} else {
+  window.__dataReady = true; clearTimeout(window.__bootTimer);
 }
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
