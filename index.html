@@ -104,6 +104,21 @@
   .rthumb{max-width:120px;border-radius:10px;margin-top:10px}
   .monthtotal{background:var(--card);border-radius:14px;padding:14px;text-align:center;box-shadow:var(--shadow);margin:8px 0;color:var(--cat);font-size:15px}
   .monthtotal b{display:block;font-size:24px;color:var(--text)}
+  .sumcard{background:var(--card);border-radius:14px;padding:14px;box-shadow:var(--shadow);margin:8px 0}
+  .sumcard h3{margin:2px 0 10px;font-size:17px}
+  .sumgrid{display:flex;gap:10px;text-align:center}
+  .sumgrid>div{flex:1;background:var(--soft);border-radius:12px;padding:10px 6px}
+  .sumgrid b{display:block;font-size:19px}
+  .sumgrid span{font-size:13px;color:var(--muted)}
+  .barrow{display:flex;align-items:center;gap:9px;margin:7px 0;font-size:15px}
+  .barrow .blabel{flex:0 0 34%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .barrow .btrack{flex:1;height:14px;background:var(--soft);border-radius:99px;overflow:hidden}
+  .barrow .bfill{height:100%;background:var(--green);border-radius:99px}
+  .barrow .bval{flex:0 0 auto;font-weight:700;font-size:14px}
+  .micbig{display:block;width:110px;height:110px;border-radius:50%;border:none;background:var(--green);color:#fff;font-size:48px;margin:22px auto;cursor:pointer;box-shadow:var(--shadow)}
+  .micbig.listening{background:#d33;animation:micpulse 1.2s infinite}
+  @keyframes micpulse{0%{box-shadow:0 0 0 0 rgba(221,51,51,.45)}100%{box-shadow:0 0 0 26px rgba(221,51,51,0)}}
+  .transcript{background:var(--card);border-radius:14px;padding:16px;font-size:19px;min-height:64px;box-shadow:var(--shadow);text-align:center}
   .revrow{background:var(--card);border-radius:14px;padding:12px;margin:8px 0;box-shadow:var(--shadow)}
   .revrow input{border:1px solid var(--border);border-radius:10px;padding:11px;font-size:16px;background:var(--input);color:var(--text);width:100%}
   .revgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -206,6 +221,7 @@
   <button class="menubtn" id="menuMarket">🏪 מצב סופר</button>
   <button class="menubtn" id="menuBarcode">📷 סריקת ברקוד</button>
   <button class="menubtn" id="menuFridge">📸 צלם רשימה מהמקרר</button>
+  <button class="menubtn" id="menuVoice">🎤 הוספה בקול</button>
   <button class="menubtn" id="menuWaImport">💬 ייבוא מוואטסאפ</button>
   <button class="menubtn" id="menuWa">💬 שיתוף בוואטסאפ</button>
   <button class="menubtn" id="menuNotify">🔔 הפעל התראות</button>
@@ -223,6 +239,7 @@
       <button type="button" id="qtyPlus" aria-label="הוסף כמות">+</button>
     </div>
     <select id="itemCat"></select>
+    <button type="button" class="togglebtn" id="micBtn" aria-label="הוספה בקול" title="הוספה בקול">🎤</button>
     <button type="button" class="togglebtn" id="urgentBtn" aria-pressed="false" aria-label="דחוף" title="דחוף">🔥</button>
     <button type="button" class="togglebtn" id="moreBtn" aria-expanded="false">עוד ▾</button>
   </div>
@@ -509,6 +526,65 @@ function parseWhatsAppText(text, detectFn) {
   return parseFridgeText(segments.join("\n"), detectFn);
 }
 
+
+// ----- Voice transcript parser: Hebrew speech -> item rows -----
+const HEB_NUMBERS = {"אחד":1,"אחת":1,"שניים":2,"שני":2,"שתיים":2,"שתים":2,"שתי":2,"שלושה":3,"שלוש":3,"ארבעה":4,"ארבע":4,"חמישה":5,"חמש":5,"שישה":6,"שש":6,"שבעה":7,"שבע":7,"שמונה":8,"תשעה":9,"תשע":9,"עשרה":10,"עשר":10,"תריסר":12};
+function parseVoiceText(text, detectFn) {
+  let t = String(text || "").trim()
+    .replace(/^(בבקשה|צריך|צריכים|תוסיף|תוסיפי|הוסף|לקנות|תקנה|תקני|תביא|תביאי)\s+/, "")
+    .replace(/\s+(בבקשה|תודה|לרשימה|לרשימת הקניות)$/, "");
+  // split on commas/semicolons and on joining vav: "חלב, ביצים ולחם"
+  const parts = t.split(/[,;•·]+|\s+וגם\s+|\s+ו(?=[א-ת]{2,})/).map(x => x.trim()).filter(Boolean);
+  const lines = parts.map(seg => {
+    seg = seg.replace(/^ו/, "").trim();
+    const toks = seg.split(/\s+/);
+    // leading number word: "שני חלב" / "שלושה שזיפים" / "חצי קילו עגבניות"
+    if (toks.length > 1 && HEB_NUMBERS[toks[0]] != null) seg = HEB_NUMBERS[toks[0]] + " " + toks.slice(1).join(" ");
+    else if (toks.length > 2 && toks[toks.length-2] === "שתים" && toks[toks.length-1] === "עשרה")
+      seg = toks.slice(0,-2).join(" ") + " 12";
+    else if (toks.length > 1 && toks[0] === "חצי") seg = "0,5 " + toks.slice(1).join(" ").replace(/^קילו\b/, 'ק"ג');
+    else if (toks.length > 1 && HEB_NUMBERS[toks[toks.length - 1]] != null && HEB_NUMBERS[toks[toks.length - 1]] > 1)
+      seg = toks.slice(0, -1).join(" ") + " " + HEB_NUMBERS[toks[toks.length - 1]]; // "ביצים שתים עשרה" handled partly; "חלב שניים"
+    seg = seg.replace(/\s+קילו(?=\s|$)/, " ק\"ג").replace(/^קילו\s+/, "1 ק\"ג ");
+    return seg;
+  });
+  return parseFridgeText(lines.join("\n"), detectFn);
+}
+
+// ----- Monthly summary aggregation from receipts (pure, testable) -----
+function monthlySummary(receiptsObj, now, detectFn) {
+  const d0 = now ? new Date(now) : new Date();
+  const inMonth = (ts, y, m) => { const d = new Date(ts); return d.getFullYear() === y && d.getMonth() === m; };
+  const curY = d0.getFullYear(), curM = d0.getMonth();
+  const prevD = new Date(curY, curM - 1, 1), prevY = prevD.getFullYear(), prevM = prevD.getMonth();
+  const all = Object.values(receiptsObj || {});
+  const stamp = r => r.date || r.createdAt || 0;
+  const cur = all.filter(r => inMonth(stamp(r), curY, curM));
+  const prev = all.filter(r => inMonth(stamp(r), prevY, prevM));
+  const total = rs => rs.reduce((s, r) => s + (r.total || 0), 0);
+  const curTotal = total(cur), prevTotal = total(prev);
+  const byProduct = {}, byCat = {};
+  for (const r of cur) for (const i of (r.items || [])) {
+    const spend = i.total != null ? i.total : ((i.unitPrice || 0) * (i.qty || 1));
+    if (!i.name || !isFinite(spend)) continue;
+    const k = i.name.trim();
+    byProduct[k] = (byProduct[k] || 0) + spend;
+    const cat = (detectFn && detectFn(i.name)) || "אחר";
+    byCat[cat] = (byCat[cat] || 0) + spend;
+  }
+  const top = Object.entries(byProduct).map(([name, spend]) => ({ name, spend }))
+    .filter(x => x.spend > 0).sort((a, b) => b.spend - a.spend).slice(0, 5);
+  const cats = Object.entries(byCat).map(([name, spend]) => ({ name, spend }))
+    .filter(x => x.spend > 0).sort((a, b) => b.spend - a.spend);
+  return {
+    curTotal, prevTotal,
+    pct: prevTotal > 0 ? (curTotal - prevTotal) / prevTotal * 100 : null,
+    count: cur.length, prevCount: prev.length,
+    avg: cur.length ? curTotal / cur.length : 0,
+    top, cats
+  };
+}
+
 // Big quantity badge: "3" -> ×3, "1 ק״ג" -> ×1 ק״ג, free text stays as-is
 function qtyBadgeHtml(qty) {
   const q = String(qty || "").trim();
@@ -697,7 +773,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   }
 
   function render() {
-    $("tabList").classList.toggle("active", view === "list" || view.startsWith("fridge") || view.startsWith("wa"));
+    $("tabList").classList.toggle("active", view === "list" || view.startsWith("fridge") || view.startsWith("wa") || view === "voice");
     $("tabReceipts").classList.toggle("active", view === "receipts" || view === "review" || view === "ocr");
     $("addbar").style.display = view === "list" ? "" : "none";
     document.body.style.paddingBottom = view === "list" ? "" : "30px";
@@ -1089,6 +1165,8 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   $("fridgeGallery").onchange = e => { if (e.target.files[0]) scanFridge(e.target.files[0]); e.target.value = ""; };
   $("menuWa").onclick = () => { closeDrawer(); shareWhatsApp(); };
   $("menuWaImport").onclick = () => { closeDrawer(); setView("waimport"); };
+  $("menuVoice").onclick = () => { closeDrawer(); setView("voice"); renderVoice(); };
+  $("micBtn").onclick = () => { setView("voice"); renderVoice(); };
   $("waFile").onchange = async e => {
     const f = e.target.files[0]; e.target.value = "";
     if (!f) return;
@@ -1104,6 +1182,99 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
   const fmtDate = ts => new Date(ts).toLocaleDateString("he-IL", { day: "2-digit", month: "2-digit", year: "numeric" });
   const dateInputVal = ts => { const d = new Date(ts || Date.now()); return d.toISOString().slice(0, 10); };
 
+
+  function monthlySummaryHtml() {
+    const sum = monthlySummary(receipts, Date.now(), n => detectCategory(n, catMemory));
+    const now = new Date();
+    const prevName = new Date(now.getFullYear(), now.getMonth() - 1, 1).toLocaleDateString("he-IL", { month: "long" });
+    if (!sum.count && !sum.prevCount)
+      return `<div class="sumcard"><h3>📊 סיכום חודשי</h3><div style="color:var(--muted)">עוד אין קבלות החודש או בחודש שעבר — צלמו קבלה והסיכום יופיע כאן.</div></div>`;
+    const pctHtml = sum.pct == null ? "אין נתוני חודש שעבר להשוואה"
+      : `${sum.pct >= 0 ? "▲" : "▼"} ${Math.abs(sum.pct).toFixed(0)}% לעומת ${prevName} (${money(sum.prevTotal)})`;
+    const bars = (rows) => {
+      const max = Math.max(...rows.map(r => r.spend), 1);
+      return rows.map(r => `<div class="barrow"><span class="blabel">${esc(r.name)}</span>
+        <span class="btrack"><span class="bfill" style="display:block;width:${Math.max(3, r.spend / max * 100)}%"></span></span>
+        <span class="bval">${money(r.spend)}</span></div>`).join("");
+    };
+    return `<div class="sumcard"><h3>📊 סיכום חודשי</h3>
+      <div class="sumgrid">
+        <div><b>${money(sum.curTotal)}</b><span>החודש · ${pctHtml}</span></div>
+        <div><b>${sum.count}</b><span>קניות (קבלות)</span></div>
+        <div><b>${money(sum.avg)}</b><span>ממוצע לקבלה</span></div>
+      </div>
+      ${sum.top.length ? `<div class="cat" style="font-size:15px;margin-top:14px">המוצרים היקרים החודש</div>${bars(sum.top)}` : ""}
+      ${sum.cats.length ? `<div class="cat" style="font-size:15px;margin-top:14px">הוצאות לפי קטגוריה</div>${bars(sum.cats)}` : ""}
+    </div>`;
+  }
+
+  // ----- Voice input (Web Speech API) -----
+  let recognition = null, voiceFinal = "", voiceListening = false;
+  function renderVoice() {
+    view = "voice";
+    $("tabList").classList.add("active"); $("tabReceipts").classList.remove("active");
+    $("addbar").style.display = "none"; document.body.style.paddingBottom = "30px";
+    $("statusLine").textContent = "הוספה בקול";
+    $("progress").style.width = "0";
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      $("main").innerHTML = `<div class="cat" style="font-size:17px">🎤 הוספה בקול</div>
+        <p style="color:var(--muted);line-height:1.6">הדפדפן הזה לא תומך בזיהוי קול. באנדרואיד זה עובד ב־Chrome; באייפון התמיכה מוגבלת.<br>אפשר לכתוב כאן במקום — למשל: חלב, ביצים ולחם</p>
+        <div class="setup" style="padding:12px"><textarea id="voiceText" style="width:100%;min-height:90px;font-size:17px;border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--input);color:var(--text)" placeholder="חלב, שני לחם, אוכל לחתולים"></textarea></div>
+        <button class="bigbtn" id="voiceTextBtn">➡️ המשך לבדיקה</button>
+        <button class="bigbtn alt" id="voiceBack">חזרה לרשימה</button>`;
+      $("voiceBack").onclick = () => setView("list");
+      $("voiceTextBtn").onclick = () => voiceToReview($("voiceText").value);
+      return;
+    }
+    $("main").innerHTML = `<div class="cat" style="font-size:17px;text-align:center">🎤 מה צריך לקנות?</div>
+      <p style="color:var(--muted);text-align:center;margin:4px 0">אמרו למשל: ״חלב, ביצים ולחם״ או ״שני חלב״</p>
+      <button class="micbig" id="micBig" aria-label="התחל הקלטה">🎤</button>
+      <div class="transcript" id="voiceTranscript">לחצו על המיקרופון ודברו</div>
+      <button class="bigbtn" id="voiceStop" style="display:none">⏹️ סיימתי — לבדיקה</button>
+      <button class="bigbtn alt" id="voiceBack">חזרה לרשימה</button>`;
+    $("voiceBack").onclick = () => { stopVoice(); setView("list"); };
+    $("micBig").onclick = () => voiceListening ? stopVoice(true) : startVoice(SR);
+    $("voiceStop").onclick = () => stopVoice(true);
+  }
+  function voiceToReview(text) {
+    const rows = parseVoiceText(text, n => detectCategory(n, catMemory));
+    if (!rows.length) { alert("לא זיהיתי פריטים. נסו שוב, למשל: חלב, ביצים ולחם"); return; }
+    openFridgeReview(rows, "🎤 בדיקת הרשימה מהקול");
+  }
+  function startVoice(SR) {
+    voiceFinal = ""; voiceListening = true;
+    recognition = new SR();
+    recognition.lang = "he-IL";
+    recognition.interimResults = true;
+    recognition.continuous = true;
+    const btn = $("micBig"), tr = $("voiceTranscript"), stop = $("voiceStop");
+    btn.classList.add("listening"); btn.textContent = "⏹️";
+    tr.textContent = "מקשיב… דברו עכשיו";
+    stop.style.display = "";
+    recognition.onresult = e => {
+      let interim = "";
+      for (const r of e.results) { if (r.isFinal) voiceFinal += r[0].transcript + " "; else interim += r[0].transcript; }
+      tr.textContent = (voiceFinal + interim).trim() || "מקשיב…";
+    };
+    recognition.onerror = e => {
+      voiceListening = false;
+      const msgs = { "not-allowed": "אין הרשאת מיקרופון — אשרו גישה למיקרופון בהגדרות הדפדפן ונסו שוב.",
+        "no-speech": "לא שמעתי כלום — נסו שוב ודברו קרוב לטלפון.",
+        "audio-capture": "לא נמצא מיקרופון במכשיר.",
+        "network": "שגיאת רשת בזיהוי הקול — בדקו חיבור ונסו שוב." };
+      tr.textContent = msgs[e.error] || "שגיאה בזיהוי הקול — נסו שוב.";
+      btn.classList.remove("listening"); btn.textContent = "🎤"; stop.style.display = "none";
+    };
+    recognition.onend = () => { voiceListening = false; };
+    try { recognition.start(); } catch { recognition.onerror({ error: "network" }); }
+  }
+  function stopVoice(toReview) {
+    if (recognition) { try { recognition.stop(); } catch {} recognition = null; }
+    voiceListening = false;
+    if (toReview) setTimeout(() => voiceToReview(voiceFinal), 350); // let final results land
+  }
+
   function renderReceipts() {
     const list = Object.entries(receipts).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.date || 0) - (a.date || 0));
     $("statusLine").textContent = list.length ? `${list.length} קבלות שמורות` : "עוד אין קבלות — צלמו את הראשונה";
@@ -1115,6 +1286,7 @@ function start() { window.__booted=true; clearTimeout(window.__bootTimer);
       <button class="bigbtn alt" id="galleryBtn">🖼️ בחר תמונה מהגלריה</button>
       <button class="bigbtn alt" id="manualBtn">✏️ הזנה ידנית</button>
       <div class="monthtotal">סך הקבלות החודש (${now.toLocaleDateString("he-IL", { month: "long" })})<b>${money(monthSum)}</b></div>`;
+    html += monthlySummaryHtml();
     const changes = priceChanges();
     if (changes.length) {
       html += `<div class="cat" style="font-size:16px">📈 שינויי מחירים מהקבלות</div>` + changes.map(c => {
