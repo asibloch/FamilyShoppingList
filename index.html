@@ -62,8 +62,14 @@
   .meta{font-size:12px;color:var(--muted);margin-top:1px}
   .iconbtn{border:none;background:var(--soft);color:var(--text);border-radius:10px;width:38px;height:38px;font-size:16px;cursor:pointer;flex:0 0 auto}
   .empty{text-align:center;color:var(--muted);padding:14px 16px 10px;font-size:15.5px;line-height:1.5}
-  .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(to left,transparent,#000 28px);mask-image:linear-gradient(to left,transparent,#000 28px)}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
+  /* Edge fade ONLY on the side that still has content to scroll to (JS toggles
+     these by scroll position). In RTL the first chip sits at the right edge,
+     so at rest there is NO fade over it — it must stay fully readable. */
+  .chips.fade-end,.listbar.fade-end{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px);mask-image:linear-gradient(to right,transparent,#000 28px)}
+  .chips.fade-start,.listbar.fade-start{-webkit-mask-image:linear-gradient(to left,transparent,#000 28px);mask-image:linear-gradient(to left,transparent,#000 28px)}
+  .chips.fade-start.fade-end,.listbar.fade-start.fade-end{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
   .chip{flex:0 0 auto;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:99px;padding:6px 12px;font-size:14.5px;cursor:pointer;min-height:36px}
   .quickhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 2px 2px}
   .quicklabel{font-size:13px;font-weight:700;color:var(--cat)}
@@ -194,7 +200,7 @@
   .offline{background:#b3261e;color:#fff;text-align:center;font-size:13px;padding:6px;display:none}
 
 
-  .listbar{display:flex;gap:6px;overflow-x:auto;padding:1px 2px 5px;align-items:center;scrollbar-width:none;-webkit-mask-image:linear-gradient(to left,transparent,#000 28px);mask-image:linear-gradient(to left,transparent,#000 28px)}
+  .listbar{display:flex;gap:6px;overflow-x:auto;padding:1px 2px 5px;align-items:center;scrollbar-width:none}
   .listbar::-webkit-scrollbar{display:none}
   .listchip{flex:0 0 auto;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:99px;padding:6px 13px;font-size:14.5px;font-weight:700;cursor:pointer;min-height:35px}
   .listchip.active{background:var(--green);color:#fff;border-color:var(--green)}
@@ -1114,6 +1120,7 @@ function start() {
   const listsMetaRef = ref(db, `lists/${room}/listsMeta`);
   const catMemoryRef = ref(db, `lists/${room}/catMemory`);
   const DEFAULT_LIST = "super";
+  const PRESENCE_TTL = 90 * 60 * 1000; // "אני הולך לקנות" expires automatically after 1.5 hours
 
   let myName = localStorage.getItem("shopping_name") || "";
   let items = {};
@@ -1376,7 +1383,7 @@ function start() {
   function toggleShopping() {
     ensureName(() => {
       const mine = presence[nameKey()];
-      const active = mine && Date.now() - mine.at < 2 * 3600 * 1000;
+      const active = mine && Date.now() - mine.at < PRESENCE_TTL;
       if (active) remove(ref(db, `lists/${room}/presence/${nameKey()}`));
       else set(ref(db, `lists/${room}/presence/${nameKey()}`), { name: myName, at: Date.now() });
     });
@@ -1598,6 +1605,26 @@ function start() {
     });
   }
 
+  // Fade a chip row only on the side that still has content beyond the edge.
+  // RTL: scroll starts at the right (first chip, e.g. "סופר"), overflow is to
+  // the left. At rest the right edge gets no fade, so the first chip is clear.
+  function updateChipFades() {
+    document.querySelectorAll(".chips,.listbar").forEach(row => {
+      const max = row.scrollWidth - row.clientWidth;
+      const scrolled = Math.abs(row.scrollLeft);
+      row.classList.toggle("fade-start", max > 1 && scrolled > 4);
+      row.classList.toggle("fade-end", max > 1 && scrolled < max - 4);
+      if (!row.dataset.fadeBound) {
+        row.dataset.fadeBound = "1";
+        row.addEventListener("scroll", updateChipFades, { passive: true });
+      }
+    });
+    if (!updateChipFades._resizeBound) {
+      updateChipFades._resizeBound = true;
+      window.addEventListener("resize", updateChipFades, { passive: true });
+    }
+  }
+
   function renderList() {
     const entries = Object.entries(items).map(([id, v]) => ({ id, ...v })).filter(i => itemListId(i) === currentList);
     const open = entries.filter(i => !i.bought);
@@ -1613,7 +1640,7 @@ function start() {
     const openShown = open.filter(match);
     const boughtShown = bought.filter(match);
 
-    const shoppers = Object.values(presence).filter(p => p && Date.now() - p.at < 2 * 3600 * 1000);
+    const shoppers = Object.values(presence).filter(p => p && Date.now() - p.at < PRESENCE_TTL);
     const iAmShopping = myName && shoppers.some(p => p.name === myName);
 
     const notifyOn = localStorage.getItem("shopping_notify") === "1" && "Notification" in window && Notification.permission === "granted";
@@ -1685,6 +1712,7 @@ function start() {
     }
 
     $("main").innerHTML = html;
+    updateChipFades();
 
     const sb = $("searchBox");
     if (sb) sb.oninput = () => {
@@ -1882,7 +1910,7 @@ function start() {
     };
     Object.values(items).forEach(i => { touch(i.addedBy, i.addedAt); const p = people.get(String(i.addedBy||"").trim()); if (p) p.items++; });
     Object.values(receipts).forEach(r => { touch(r.addedBy, r.createdAt || r.date); const p = people.get(String(r.addedBy||"").trim()); if (p) p.receipts++; });
-    Object.values(presence).forEach(pr => { if (pr?.name) touch(pr.name, pr.at, { shopping: Date.now() - pr.at < 2 * 3600 * 1000 }); });
+    Object.values(presence).forEach(pr => { if (pr?.name) touch(pr.name, pr.at, { shopping: Date.now() - pr.at < PRESENCE_TTL }); });
     if (myName) touch(myName, 0);
     const list = [...people.values()].sort((a, b) => (b.shopping - a.shopping) || (b.lastAt - a.lastAt));
     const lastLabel = at => !at ? "" : (Date.now() - at < 86400000 ? "פעיל/ה " + ago(at) : "פעיל/ה לאחרונה ב־" + fmtDate(at));
